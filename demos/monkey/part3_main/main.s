@@ -58,8 +58,8 @@ clear_loop:
 	; We want page0 at $1000 and page1 at $1400
 
 .if 1
-	lda	$1FE0
-	lda	$1FE9
+	lda	$FFE0
+	lda	$FFE9
 
 	jsr	$F000		; do_opening
 .else
