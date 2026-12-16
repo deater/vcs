@@ -72,8 +72,8 @@ start_desktop:
 	;=======================
 	; scanline 33/34/35/36
 
-	lda	#4
-	ldx	#0
+	lda	#32		; xposition 4?
+	ldx	#0		; sprite0
 	jsr	set_pos_x
 
 	sta	WSYNC
@@ -95,8 +95,7 @@ start_desktop:
 	; scanline 37 -- config
 ; 0
 	ldx	#0							; 2
-	lda	#$A8
-	sta	COLUBK							; 3
+	stx	COLUBK		; black background			; 3
 
 	; try to do this early enough to avoid on-screen arifact
 	stx	VBLANK			; turn on beam			; 3
@@ -110,15 +109,14 @@ start_desktop:
 	stx	VDELP0							; 3
 	stx	VDELP1							; 3
 
-	lda	#NUSIZ_QUAD_SIZE					; 2
+	lda	#NUSIZ_ONE_COPY						; 2
 	sta	NUSIZ0							; 3
 
-	jmp	oof2
-.align $100
+	lda	#64		; red
+	sta	COLUP0		; sprite0 color
 
-oof2:
-
-
+	lda	#$ff
+	sta	GRP0
 
 	sta	WSYNC
 
@@ -133,11 +131,28 @@ oof2:
 snowflake_loop:
 ; 0
 
-	ldx	#192
-	jsr	repeat_wsync
+	ldx	#191
+	ldy	#0
+snowflake_inner:
+
+	lda	m_data,Y
+	sta	GRP0
+
+	iny
+	cpy	#12
+	bne	oof
+	ldy	#0
+oof:
+
+	sta	WSYNC
+
+	dex
+	bne	snowflake_inner
 
 
 done_loop:
+
+	sta	WSYNC
 
 ; 75
 
@@ -164,6 +179,159 @@ done_desktop:
 
 	rts
 
+string_data: ;M E R R Y   C H R I S T M A S
+	.byte 0
 
+m_data:
+	.byte $C3			; **    **
+	.byte $E7			; ***  ***
+	.byte $FF			; ********
+	.byte $DB			; ** ** **
+	.byte $C3			; **    **
+	.byte $C3			; **    **
+	.byte $C3			; **    **
+	.byte $C3			; **    **
+	.byte $C3			; **    **
+	.byte $C3			; **    **
+	.byte $00
+	.byte $00
 
+e_data:
+	.byte $FF			; ********
+	.byte $FF			; ********
+	.byte $C0			; **
+	.byte $C0			; **
+	.byte $FE			; *******
+	.byte $FE			; *******
+	.byte $C0			; **
+	.byte $C0			; **
+	.byte $FF			; ********
+	.byte $FF			; ********
+	.byte $00
+	.byte $00
 
+r_data:
+	.byte $FE			; *******
+	.byte $FF			; ********
+	.byte $C3			; **    **
+	.byte $C3			; **    **
+	.byte $FE			; *******
+	.byte $FE			; *******
+	.byte $D8			; ** **
+	.byte $CC			; **  **
+	.byte $C6			; **   **
+	.byte $C3			; **    **
+	.byte $00
+	.byte $00
+
+y_data:
+	.byte $C3			; **    **
+	.byte $CE			; **    **
+	.byte $C3			; **    **
+	.byte $C3			; **    **
+	.byte $FF			; ********
+	.byte $7F			;  *******
+	.byte $03			;       **
+	.byte $C3			; **    **
+	.byte $FF			; ********
+	.byte $7E			;  ******
+	.byte $00
+	.byte $00
+
+space_data:
+	.byte 00
+	.byte 00
+	.byte 00
+	.byte 00
+	.byte 00
+	.byte 00
+	.byte 00
+	.byte 00
+	.byte 00
+	.byte 00
+	.byte 00
+	.byte 00
+
+c_data:
+	.byte $7F			;  *******
+	.byte $FF			; ********
+	.byte $C0			; **
+	.byte $C0			; **
+	.byte $C0			; **
+	.byte $C0			; **
+	.byte $C0			; **
+	.byte $C0			; **
+	.byte $FF			; ********
+	.byte $7F			;  *******
+	.byte $00
+	.byte $00
+
+h_data:
+	.byte $C3			; **    **
+	.byte $C3			; **    **
+	.byte $C3			; **    **
+	.byte $C3			; **    **
+	.byte $FF			; ********
+	.byte $FF			; ********
+	.byte $C3			; **    **
+	.byte $C3			; **    **
+	.byte $C3			; **    **
+	.byte $C3			; **    **
+	.byte $00
+	.byte $00
+
+i_data:
+	.byte $FF			; ********
+	.byte $FF			; ********
+	.byte $18			;    **
+	.byte $18			;    **
+	.byte $18			;    **
+	.byte $18			;    **
+	.byte $18			;    **
+	.byte $18			;    **
+	.byte $FF			; ********
+	.byte $FF			; ********
+	.byte $00
+	.byte $00
+
+s_data:
+	.byte $7F			;  *******
+	.byte $FF			; ********
+	.byte $C0			; **
+	.byte $C0			; **
+	.byte $7C			;  *****
+	.byte $3E			;   *****
+	.byte $03			;       **
+	.byte $03			;       **
+	.byte $FF			; ********
+	.byte $FE			; *******
+	.byte $00
+	.byte $00
+
+t_data:
+	.byte $FF			; ********
+	.byte $FF			; ********
+	.byte $18			;    **
+	.byte $18			;    **
+	.byte $18			;    **
+	.byte $18			;    **
+	.byte $18			;    **
+	.byte $18			;    **
+	.byte $18			;    **
+	.byte $18			;    **
+	.byte $00
+	.byte $00
+
+a_data:
+	.byte $18			;    **
+	.byte $3C			;   ****
+	.byte $66			;  **  **
+	.byte $C3			; **    **
+	.byte $FF			; ********
+	.byte $FF			; ********
+	.byte $C3			; **    **
+	.byte $C3			; **    **
+	.byte $C3			; **    **
+	.byte $C3			; **    **
+	.byte $00
+	.byte $00
