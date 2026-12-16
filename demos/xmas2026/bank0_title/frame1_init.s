@@ -22,7 +22,7 @@ setup_title_1:
 	jsr	repeat_wsync
 
 	;============================ now 0
-
+.if 0
 	lda	#<desire3_colors_fg
 	sta	INL
 	lda	#>desire3_colors_fg
@@ -56,7 +56,7 @@ setup_title_1:
 	sta	INH
 	ldx	#3
 	jsr	copy_to_256_84
-
+.endif
 	;============================ now 80
 
 	; not sure why extra 2

@@ -15,7 +15,7 @@
 
 .incbin	"bank0_title/bank0_title.bin"		; 2k
 .incbin	"bank1_bounce/bank1_bounce.bin"		; 2k
-.incbin	"bank2_desktop/bank2_desktop.bin"	; 2k
+.incbin	"bank2_snowflake/bank2_snowflake.bin"	; 2k
 .incbin	"bank3_knowthis/bank3_knowthis.bin"	; 2k
 .incbin	"bank4_plasma/bank4_plasma.bin"		; 2k
 .incbin	"bank5_credits/bank5_credits.bin"	; 2k

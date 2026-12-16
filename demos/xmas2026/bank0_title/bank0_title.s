@@ -221,6 +221,9 @@ skip_top_gradient:
 
 
 title_loop:
+
+.if 0
+
 ; 0
 	nop								; 2
 	sta	COLUPF			; set playfield color		; 3
@@ -265,6 +268,8 @@ title_loop:
 ; 67
 	nop								; 2
 	nop								; 2
+
+.endif
 
 ; 71
 	cpy	#41							; 2
@@ -353,11 +358,11 @@ done_title:
 
 .include "checkers.s"
 
-.include "desire_pf.inc"
+;.include "desire_pf.inc"
 
-.include "colors1.inc"
-.include "colors2.inc"
-.include "colors3.inc"
+;.include "colors1.inc"
+;.include "colors2.inc"
+;.include "colors3.inc"
 
 
 	;==========================
