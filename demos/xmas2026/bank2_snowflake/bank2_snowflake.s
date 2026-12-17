@@ -112,7 +112,7 @@ start_desktop:
 	lda	#NUSIZ_ONE_COPY						; 2
 	sta	NUSIZ0							; 3
 
-	lda	#64		; red
+	lda	#68		; red
 	sta	COLUP0		; sprite0 color
 
 	lda	#$ff
@@ -131,22 +131,16 @@ start_desktop:
 snowflake_loop:
 ; 0
 
-	ldx	#191
-	ldy	#0
+	ldx	#0
 snowflake_inner:
 
-	lda	m_data,Y
+	lda	merry_christmas,X
 	sta	GRP0
-
-	iny
-	cpy	#12
-	bne	oof
-	ldy	#0
-oof:
 
 	sta	WSYNC
 
-	dex
+	inx
+	cpx	#191
 	bne	snowflake_inner
 
 
@@ -179,159 +173,21 @@ done_desktop:
 
 	rts
 
-string_data: ;M E R R Y   C H R I S T M A S
-	.byte 0
 
-m_data:
-	.byte $C3			; **    **
-	.byte $E7			; ***  ***
-	.byte $FF			; ********
-	.byte $DB			; ** ** **
-	.byte $C3			; **    **
-	.byte $C3			; **    **
-	.byte $C3			; **    **
-	.byte $C3			; **    **
-	.byte $C3			; **    **
-	.byte $C3			; **    **
-	.byte $00
-	.byte $00
+merry_christmas:
+	.include "alphabet/m.inc"
+	.include "alphabet/e.inc"
+	.include "alphabet/r.inc"
+	.include "alphabet/r.inc"
+	.include "alphabet/y.inc"
+	.include "alphabet/space.inc"
+	.include "alphabet/c.inc"
+	.include "alphabet/h.inc"
+	.include "alphabet/r.inc"
+	.include "alphabet/i.inc"
+	.include "alphabet/s.inc"
+	.include "alphabet/t.inc"
+	.include "alphabet/m.inc"
+	.include "alphabet/a.inc"
+	.include "alphabet/s.inc"
 
-e_data:
-	.byte $FF			; ********
-	.byte $FF			; ********
-	.byte $C0			; **
-	.byte $C0			; **
-	.byte $FE			; *******
-	.byte $FE			; *******
-	.byte $C0			; **
-	.byte $C0			; **
-	.byte $FF			; ********
-	.byte $FF			; ********
-	.byte $00
-	.byte $00
-
-r_data:
-	.byte $FE			; *******
-	.byte $FF			; ********
-	.byte $C3			; **    **
-	.byte $C3			; **    **
-	.byte $FE			; *******
-	.byte $FE			; *******
-	.byte $D8			; ** **
-	.byte $CC			; **  **
-	.byte $C6			; **   **
-	.byte $C3			; **    **
-	.byte $00
-	.byte $00
-
-y_data:
-	.byte $C3			; **    **
-	.byte $CE			; **    **
-	.byte $C3			; **    **
-	.byte $C3			; **    **
-	.byte $FF			; ********
-	.byte $7F			;  *******
-	.byte $03			;       **
-	.byte $C3			; **    **
-	.byte $FF			; ********
-	.byte $7E			;  ******
-	.byte $00
-	.byte $00
-
-space_data:
-	.byte 00
-	.byte 00
-	.byte 00
-	.byte 00
-	.byte 00
-	.byte 00
-	.byte 00
-	.byte 00
-	.byte 00
-	.byte 00
-	.byte 00
-	.byte 00
-
-c_data:
-	.byte $7F			;  *******
-	.byte $FF			; ********
-	.byte $C0			; **
-	.byte $C0			; **
-	.byte $C0			; **
-	.byte $C0			; **
-	.byte $C0			; **
-	.byte $C0			; **
-	.byte $FF			; ********
-	.byte $7F			;  *******
-	.byte $00
-	.byte $00
-
-h_data:
-	.byte $C3			; **    **
-	.byte $C3			; **    **
-	.byte $C3			; **    **
-	.byte $C3			; **    **
-	.byte $FF			; ********
-	.byte $FF			; ********
-	.byte $C3			; **    **
-	.byte $C3			; **    **
-	.byte $C3			; **    **
-	.byte $C3			; **    **
-	.byte $00
-	.byte $00
-
-i_data:
-	.byte $FF			; ********
-	.byte $FF			; ********
-	.byte $18			;    **
-	.byte $18			;    **
-	.byte $18			;    **
-	.byte $18			;    **
-	.byte $18			;    **
-	.byte $18			;    **
-	.byte $FF			; ********
-	.byte $FF			; ********
-	.byte $00
-	.byte $00
-
-s_data:
-	.byte $7F			;  *******
-	.byte $FF			; ********
-	.byte $C0			; **
-	.byte $C0			; **
-	.byte $7C			;  *****
-	.byte $3E			;   *****
-	.byte $03			;       **
-	.byte $03			;       **
-	.byte $FF			; ********
-	.byte $FE			; *******
-	.byte $00
-	.byte $00
-
-t_data:
-	.byte $FF			; ********
-	.byte $FF			; ********
-	.byte $18			;    **
-	.byte $18			;    **
-	.byte $18			;    **
-	.byte $18			;    **
-	.byte $18			;    **
-	.byte $18			;    **
-	.byte $18			;    **
-	.byte $18			;    **
-	.byte $00
-	.byte $00
-
-a_data:
-	.byte $18			;    **
-	.byte $3C			;   ****
-	.byte $66			;  **  **
-	.byte $C3			; **    **
-	.byte $FF			; ********
-	.byte $FF			; ********
-	.byte $C3			; **    **
-	.byte $C3			; **    **
-	.byte $C3			; **    **
-	.byte $C3			; **    **
-	.byte $00
-	.byte $00
