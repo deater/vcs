@@ -83,16 +83,28 @@ GRP1	=	$1C	; graphics for P1
 ENAM0	=	$1D	; enable missile 0	; write $02
 ENAM1	=	$1E	; enable missile 1	; write $02
 ENABL	=	$1F	; enable ball		; write $02
+
+; Horizontal motion
+;	$70 = 7 pixels left
+;	..
+;	$10 = 1 pixel left
+;	$00 = none
+;	$F0 = 1 pixel right
+;	$80 = 8 pixels right
+
 HMP0	=	$20	; p0 position fine tune
 HMP1	=	$21	; p1 position fine tune
 HMM0	=	$22	; missile 0 position fine tune
 HMM1	=	$23	; missile 1 position fine tune
 HMBL	=	$24	; ball position fine tune
+
 VDELP0	=	$25	; delay p0
 VDELP1	=	$26	; delay p1
 VDELBL	=	$27	; delay ball
+
 RESMP0	=	$28
 RESMP1	=	$29
+
 HMOVE	=	$2A	; apply horizontal motion
 HMCLR	=	$2B	; clear horizontal move
 CXCLR	=	$2C	; clear collision latches

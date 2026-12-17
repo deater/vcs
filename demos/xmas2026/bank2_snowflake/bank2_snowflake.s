@@ -72,7 +72,15 @@ start_desktop:
 	;=======================
 	; scanline 33/34/35/36
 
-	lda	#32		; xposition 4?
+	lda	FRAMEL
+	lsr
+	lsr
+	lsr
+	and	#$7
+	tay
+	lda	start_value,Y
+
+;	lda	#32		; xposition 4?
 	ldx	#0		; sprite0
 	jsr	set_pos_x
 
@@ -83,12 +91,31 @@ start_desktop:
 	;===================
 	; now scanline 32
 	;===================
-	; change effect
+	;
 ; 0
+	; setup first char twist
 
+
+;	lda	FRAMEL
+;	lsr
+;	lsr
+;	clc
+;	adc	TEMP
+
+;	and	#$7
+
+
+;	lda	FRAMEL
+;	lsr
+;	lsr
+
+;	and	#$7
+;	tay
+;	lda	sine_offsets,Y
+;	sta	HMP0
 
 	sta	WSYNC
-
+;	sta	HMOVE
 
 
 	;=======================
@@ -131,13 +158,46 @@ start_desktop:
 snowflake_loop:
 ; 0
 
-	ldx	#0
+	ldy	#0			; /12 counter
+	ldx	#0			; row
+	stx	TEMP
 snowflake_inner:
 
 	lda	merry_christmas,X
 	sta	GRP0
 
+	iny
+	cpy	#12
+	bne	no_shift
+
+;	clc
+;	lda	FRAMEL
+;	lsr
+;	lsr
+
+	inc	TEMP
+
+	lda	FRAMEL
+	lsr
+	lsr
+	lsr
+	clc
+	adc	TEMP
+
+	and	#$7
+	tay
+	lda	sine_offsets,Y
+	sta	HMP0
+
+	ldy	#0
+
 	sta	WSYNC
+	sta	HMOVE
+	jmp	done_shift
+no_shift:
+	sta	WSYNC
+
+done_shift:
 
 	inx
 	cpx	#191
@@ -190,4 +250,40 @@ merry_christmas:
 	.include "alphabet/m.inc"
 	.include "alphabet/a.inc"
 	.include "alphabet/s.inc"
+	.include "alphabet/space.inc"
 
+sine_offsets:
+
+;	.byte $30,$30,$30,$00,$D0,$D0,$D0,$00
+;	.byte $00,$30,$30,$30,$00,$D0,$D0,$D0
+;	.byte $D0,$00,$30,$30,$30,$00,$D0,$D0
+;	.byte $D0,$D0,$00,$30,$30,$30,$00,$D0
+;	.byte $D0,$D0,$D0,$00,$30,$30,$30,$00
+;	.byte $00,$D0,$D0,$D0,$00,$30,$30,$30
+;	.byte $30,$00,$D0,$D0,$D0,$00,$30,$30
+	.byte $30,$30,$00,$D0,$D0,$D0,$00,$30
+
+START=32
+
+start_value:
+	.byte START+3,START+6,START+9,START+9,START+6,START+3,START,START
+.if 0
+
+	.byte 38,41,41,38,35,32,32,35
+	.byte 41,41,38,35,32,32,35,38
+	.byte 41,38,35,32,32,35,38,41
+	.byte 38,35,32,32,35,38,41,41
+	.byte 35,32,32,35,38,41,41,38
+	.byte 32,32,35,38,41,41,38,35
+	.byte 32,35,38,41,41,38,35,32
+
+	.byte +3 +3
+	.byte +3 -
+	.byte +0
+	.byte -3
+	.byte -3
+	.byte -3
+	.byte +0
+	.byte +3
+
+.endif
