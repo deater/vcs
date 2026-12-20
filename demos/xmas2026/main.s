@@ -41,7 +41,7 @@ clear_loop:
 	; init music
 	;==============================
 
-.include "bank6_loop/jingle_init.s"
+.include "bank6_music/jingle_init.s"
 
 	;==============================
 	; var init

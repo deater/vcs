@@ -17,6 +17,7 @@ xmas2026.o:	xmas2026.s main.bin \
 	rom_bank3.bin \
 	rom_bank4.bin \
 	rom_bank5.bin \
+	bank6_music/bank6_music.bin \
 	zero_512.bin
 	ca65 -o xmas2026.o xmas2026.s
 
@@ -93,8 +94,8 @@ bank4_plasma/bank4_plasma.bin:
 bank5_credits/bank5_credits.bin:	
 	cd bank5_credits && make
 
-bank6_loop/bank6_music.bin:	
-	cd bank6_loop && make
+bank6_music/bank6_music.bin:	
+	cd bank6_music && make
 
 ###
 
@@ -141,8 +142,8 @@ main.o:	main.s zp.inc framebuffer.s \
 	$(CALC_ADDRESS) -a 0x1000 -s do_plasma bank4_plasma/bank4_plasma.lst > bank4_routines.inc
 	cd bank5_credits && make
 	$(CALC_ADDRESS) -a 0x1000 -s do_credits bank5_credits/bank5_credits.lst > bank5_routines.inc
-	cd bank6_loop && make
-	$(CALC_ADDRESS) -a 0x1000 -s play_music bank6_loop/bank6_music.lst > bank6_routines.inc
+	cd bank6_music && make
+	$(CALC_ADDRESS) -a 0x1000 -s play_music bank6_music/bank6_music.lst > bank6_routines.inc
 	ca65 -o main.o main.s -l main.lst
 
 ###
