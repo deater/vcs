@@ -1,0 +1,23 @@
+LINKER_SCRIPT = ../../../../linker_script
+CALC_ADDRESS = ../../../utils/calc_address
+PNG2PF = ../../../../utils/png2pf
+PNG2SPRITE = ../../../../utils/png2sprite
+PNG2OVERLAY = ../../../../utils/png2overlay
+ZX02 = ~/research/6502_compression/zx02.git/build/zx02
+
+all:	hot_jones_pf.inc hot_jones_overlay.inc
+
+###
+
+hot_jones_overlay.inc:	hot_jones_overlay.png
+	$(PNG2OVERLAY) -4 -o -n hj hot_jones_overlay.png hot_jones_overlay.inc
+
+###
+
+hot_jones_pf.inc:     hot_jones_pf.png
+	$(PNG2PF) -a -4 -b 0x00 -n hj hot_jones_pf.png hot_jones_pf.inc
+
+###
+
+clean:	
+	rm -f *~ *.o *.lst *.inc

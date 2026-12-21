@@ -61,8 +61,8 @@ again:
 ;	sta	E7_SET_BANK1
 ;	jsr	do_bounce
 
-	sta	E7_SET_BANK2
-	jsr	do_snowflake
+;	sta	E7_SET_BANK2
+;	jsr	do_snowflake
 
 ;	sta	E7_SET_BANK3
 ;	jsr	do_knowthis
@@ -70,8 +70,8 @@ again:
 ;	sta	E7_SET_BANK4
 ;	jsr	do_plasma
 
-;	sta	E7_SET_BANK5
-;	jsr	do_credits
+	sta	E7_SET_BANK5
+	jsr	do_credits
 
 	jmp	again
 
