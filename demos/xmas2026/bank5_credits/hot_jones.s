@@ -26,12 +26,21 @@ oog:
 	lda	#$20
 	sta	HMP0
 
+	lda	#NUSIZ_DOUBLE_SIZE
+	sta	NUSIZ1
+
+	lda	#$aa
+	sta	GRP1
+
+	lda	#$44
+	sta	COLUP1
 
 	ldx	#0							; 2
 	sta	WSYNC
-	sta	HMOVE
 ; 0
-;	lda	$80		; nop3					; 3
+	sta	HMOVE
+; 3
+
 
 	;=================================================
 
