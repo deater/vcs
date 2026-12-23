@@ -79,8 +79,8 @@ bank0_title/bank0_title.bin:
 
 ###
 
-bank1_bounce/bank1_bounce.bin:	
-	cd bank1_bounce && make
+bank1_cc/bank1_cc.bin:	
+	cd bank1_cc && make
 
 bank2_snowflake/bank2_snowflake.bin:	
 	cd bank2_snowflake && make
@@ -112,7 +112,7 @@ main.o:	main.s zp.inc framebuffer.s \
 	common_routines.s zx02_optim.s inc_frame.s
 	echo "do_title = 0 " > bank0_routines.inc
 	echo "do_checkers = 0 " >> bank0_routines.inc
-	echo "do_bounce = 0 " > bank1_routines.inc
+	echo "do_cc = 0 " > bank1_routines.inc
 	echo "do_snowflake = 0 " > bank2_routines.inc
 	echo "do_knowthis = 0 " > bank3_routines.inc
 	echo "do_plasma = 0 " > bank4_routines.inc
@@ -132,8 +132,8 @@ main.o:	main.s zp.inc framebuffer.s \
 	cd bank0_title && make
 	$(CALC_ADDRESS) -a 0x1000 -s do_title bank0_title/bank0_title.lst > bank0_routines.inc
 	$(CALC_ADDRESS) -a 0x1000 -s do_checkers bank0_title/bank0_title.lst >> bank0_routines.inc
-	cd bank1_bounce && make
-	$(CALC_ADDRESS) -a 0x1000 -s do_bounce bank1_bounce/bank1_bounce.lst > bank1_routines.inc
+	cd bank1_cc && make
+	$(CALC_ADDRESS) -a 0x1000 -s do_cc bank1_cc/bank1_cc.lst > bank1_routines.inc
 	cd bank2_snowflake && make
 	$(CALC_ADDRESS) -a 0x1000 -s do_snowflake bank2_snowflake/bank2_snowflake.lst > bank2_routines.inc
 	cd bank3_knowthis && make
@@ -156,10 +156,10 @@ clean:
 	bank3_routines.inc bank4_routines.inc bank5_routines.inc \
 	bank6_routines.inc common_routines.inc
 	cd bank0_title && make clean
-#	cd bank1_bounce && make clean
+	cd bank1_cc && make clean
 #	cd bank2_snowflake && make clean
 #	cd bank3_knowthis && make clean
 #	cd bank4_plasma && make clean
-#	cd bank5_credits && make clean
-#	cd bank6_music && make clean
-#	cd bank6_loop && make clean
+	cd bank5_credits && make clean
+	cd bank6_music && make clean
+
