@@ -301,19 +301,12 @@ done_sprite1_x:
 	lda	#0							; 2
 	sta	GRP0			; sprite 1			; 3
 	sta	GRP1			; sprite 2			; 3
+	sta	COLUPF			; fg, black			; 3
+	sta	COLUBK			; bg, black			; 3
 
-; 13
-
-	; stripes
-
-        lda     #$55
-        ldy     #$aa
-        sta     PF0
-        sta     PF2
-        sty     PF1
-
-;	lda	#$4
-;	sta	COLUPF			; fg, black			; 3
+	; reflect playfield
+	lda	#CTRLPF_REF
+	sta	CTRLPF
 
 ; 29
 
@@ -336,6 +329,46 @@ done_sprite1_x:
 	;========================================================
 	;========================================================
 	; 192 scanlines
+
+	;=================================================
+
+	ldx	#0
+
+cc_pf_loop:
+; 3
+	lda	es_top_colors,X	;					; 4
+	sta	COLUPF		; set playfield color			; 3
+; 10
+
+	;=========================================
+	; must write PF0 before CPU 22 [GPU 68]
+	lda	es_top_playfield0_left,X				; 4
+	sta	PF0				;			; 3
+; 17
+
+	;=========================================
+	; must write PF1 before CPU 28 [GPU 84]
+	lda	es_top_playfield1_left,X				; 4
+	sta	PF1							; 3
+; 24
+
+	;=========================================
+	; must write PF2 before CPU 38 [GPU 116]
+	lda	es_top_playfield2_left,X	;			4
+	sta	PF2				;			3
+; 31
+
+	sta	WSYNC
+	sta	WSYNC
+	sta	WSYNC
+
+	inx
+	cpx	#48
+	sta	WSYNC
+	bne	cc_pf_loop
+
+done_cc_pf_loop:
+
 
 
 	;=============================================
@@ -367,112 +400,5 @@ done_cc:
 
 
 
-.if 0
 
-
-
-
-
-sprite_data:
-	.byte	$06	; .... .**.
-	.byte	$1E	; ...* ***.
-	.byte	$3A	; ..** *.*.
-	.byte	$62	; .**. ..*.
-	.byte	$3A	; ..** *.*.
-	.byte	$CC	; **.. **..
-	.byte	$E7	; ***. .***
-	.byte	$BB	; *.** *.**
-	.byte	$8C	; *... **..
-	.byte	$B3	; *.** ..**
-	.byte	$E6	; ***. .**.
-	.byte	$CE	; **.. ***.
-	.byte 	$3A	; ..** *.*.
-	.byte	$62	; .**. ..*.
-	.byte	$3A	; ..** *.*.
-	.byte	$0E	; .... ***.
-	.byte	$02	; .... ..*.
-
-
-; 192-68=124/2=62  192-34=158/2=79 192-17=175/2=87
-
-; 160-32 = 128/2 = 64
-; 160-16 = 144/2 = 72
-sprite0_x_data:
-	.byte	48,64,72,$ff,$ff
-sprite1_x_data:
-	.byte	80,80,80,$ff,$ff
-sprite0_y_data:
-sprite1_y_data:
-	.byte	62,79,87,$ff,$ff
-
-;sprite0_xadd_data:
-;	.byte	00,00,00,$ff,$ff
-;sprite0_yadd_data:
-;	.byte	00,00,00,$ff,$ff
-;sprite1_xadd_data:
-;	.byte	00,00,00,$ff,$ff
-sprite_height_data:
-	.byte	17*4,17*2,17,17,17
-sprite_nusiz_data:
-	.byte	NUSIZ_QUAD_SIZE,NUSIZ_DOUBLE_SIZE
-	.byte	NUSIZ_ONE_COPY,NUSIZ_ONE_COPY
-	.byte	NUSIZ_TWO_COPIES_MED
-
-sprite0_bounce_high_data:
-	.byte	136,136,136,136,110
-sprite1_bounce_high_data:
-	.byte	144,144,144,144,118
-
-
-
-
-
-;BOUNCE_SPRITE0_HIGH = 136
-;BOUNCE_SPRITE1_HIGH = 144
-
-;	NUSIZ_ONE_COPY          		; default
-;	lda	#NUSIZ_TWO_COPIES_CLOSE		; OK
-;	lda	#NUSIZ_TWO_COPIES_MED		; BETTER
-;	lda	#NUSIZ_THREE_COPIES_CLOSE	; OK
-;	lda	#NUSIZ_TWO_COPIES_WIDE		; too far away
-;	lda	#NUSIZ_DOUBLE_SIZE		; would need to adjust height
-;	lda	#NUSIZ_THREE_COPIES_MED		; unexciting
-	lda	#NUSIZ_QUAD_SIZE		; unexciting
-
-
-
-
-
-
-; jump table
-
-bounce_jump_l:
-	.byte <(bounce_kernel_4-1),<(bounce_kernel_2-1)
-	.byte <(bounce_kernel_1-1),<(bounce_kernel_1-1)
-	.byte <(bounce_kernel_1-1),<(bounce_kernel_1-1)
-
-bounce_jump_h:
-	.byte >(bounce_kernel_4-1),>(bounce_kernel_2-1)
-	.byte >(bounce_kernel_1-1),>(bounce_kernel_1-1)
-	.byte >(bounce_kernel_1-1),>(bounce_kernel_1-1)
-
-
-;.include "bounce_kernel_4.s"
-;.include "bounce_kernel_2.s"
-;.include "bounce_kernel_1.s"
-
-
-; EFFECTS!
-;  0 -- large cube	                0:00 - 0:94
-;  1 -- medium cube                     0:44 - 1:52
-;  2 -- small cube                      1:52 - 2:80
-;  3 -- small bounce                    2:80 - 3:c0
-;  4 -- double bounce                   3:c0 - f:ff
-
-
-;next_effect_l:
-;	.byte   $a0,$52,$80,$c0,$00
-;next_effect_h:
-;        .byte   $00,$01,$02,$03,$ff
-
-.endif
+.include "ehsteve.inc"
