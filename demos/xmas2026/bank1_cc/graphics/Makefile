@@ -1,0 +1,27 @@
+LINKER_SCRIPT = ../../../../linker_script
+CALC_ADDRESS = ../../../utils/calc_address
+PNG2PF = ../../../../utils/png2pf
+PNG2SPRITE = ../../../../utils/png2sprite
+PNG2OVERLAY = ../../../../utils/png2overlay
+ZX02 = ~/research/6502_compression/zx02.git/build/zx02
+
+all:	ehsteve_top.inc ehsteve_bottom.inc rfp_sprite.inc
+
+###
+
+ehsteve_top.inc:     ehsteve.png
+	$(PNG2PF) -a -4 -b 0x00 -n es_top ehsteve.png ehsteve_top.inc
+
+ehsteve_bottom.inc:     ehsteve.png
+	$(PNG2PF) -a -4 -b 0x0e -n es_top ehsteve.png ehsteve_bottom.inc
+
+###
+
+rfp_sprite.inc:	rfp.png
+	$(PNG2SPRITE) -c -n rfp_sprite -s 0 -l 24 -w 2 -r 2 rfp.png rfp_sprite.inc
+
+
+###
+
+clean:	
+	rm -f *~ *.o *.lst *.inc

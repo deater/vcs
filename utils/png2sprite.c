@@ -48,6 +48,43 @@ static void dump_sprite(FILE *outfile,char *name, int which,
 }
 
 
+static void dump_colors(FILE *outfile,char *name, int which,
+	int start_line,int ysize, int *sprite, int flipped,
+	int row_skip) {
+
+	int row;
+
+	fprintf(outfile,"\n%s_colors:\n",name==NULL?"colors":name);
+
+	if (flipped) {
+
+	for(row=ysize-1;row>=start_line;row-=row_skip) {
+		fprintf(outfile,"\t.byte $%02X\t; ",sprite[row]);
+
+//		for(i=0;i<8;i++) {
+//			fprintf(outfile,"%c",(sprite[row]&(128>>i))?'*':'.');
+//		}
+		fprintf(outfile,"\n");
+	}
+
+	}
+	else {
+
+	for(row=start_line;row<ysize;row+=row_skip) {
+		fprintf(outfile,"\t.byte $%02X\t; ",sprite[row]);
+
+//		for(i=0;i<8;i++) {
+//			fprintf(outfile,"%c",(sprite[row]&(128>>i))?'*':'.');
+//		}
+		fprintf(outfile,"\n");
+	}
+
+	}
+
+}
+
+
+
 /* from http://graphics.stanford.edu/~seander/bithacks.html */
 //static unsigned char reverse_byte(unsigned char b) {
 //	return (b * 0x0202020202ULL & 0x010884422010ULL) % 1023;
@@ -55,6 +92,7 @@ static void dump_sprite(FILE *outfile,char *name, int which,
 
 static void print_help(char *name) {
 	fprintf(stderr,"Usage:\t%s [-l lines] [-w width] INFILE OUTFILE\n\n",name);
+	fprintf(stderr,"\t-c       : report colors\n");
 	fprintf(stderr,"\t-f       : flip vertically\n");
 	fprintf(stderr,"\t-n name  : name to prepend to label\n");
 	fprintf(stderr,"\t-l line  : end line\n");
@@ -73,7 +111,9 @@ int main(int argc, char **argv) {
 	int col=0,flipped=0,row_skip=0;
 	int sprite0[192],sprite1[192],sprite2[192];
 	int sprite3[192],sprite4[192],sprite5[192];
+	int colors[192];
 	int c,debug=0;
+	int do_colors=0;
 
 	char input_filename[BUFSIZ],output_filename[BUFSIZ];
 	unsigned char *image;
@@ -83,7 +123,7 @@ int main(int argc, char **argv) {
 
 
 	/* Check command line arguments */
-	while ((c = getopt (argc, argv,"248dfhn:l:s:w:r:v"))!=-1) {
+	while ((c = getopt (argc, argv,"248dfhcn:l:s:w:r:v"))!=-1) {
 		switch (c) {
 		case 'd':
 			fprintf(stderr,"DEBUG enabled\n");
@@ -109,6 +149,9 @@ int main(int argc, char **argv) {
 			break;
 		case 'r':
 			row_skip=atoi(optarg);
+			break;
+		case 'c':
+			do_colors=1;
 			break;
 		case 'v':
 			print_help(argv[0]);
@@ -161,7 +204,6 @@ int main(int argc, char **argv) {
 		ysize=max_lines;
 	}
 
-
 	fprintf(stderr,"Generating %d lines starting at %d, flipped=%d\n",
 			ysize-start_line,start_line,flipped);
 
@@ -177,6 +219,7 @@ int main(int argc, char **argv) {
 		sprite3[row]=0;
 		sprite4[row]=0;
 		sprite5[row]=0;
+		colors[row]=0;
 		for(col=0;col<8;col++) {
 			sprite0[row]<<=1;
 			sprite1[row]<<=1;
@@ -190,9 +233,32 @@ int main(int argc, char **argv) {
 			if (image[row*xsize+(col+24)]!=0) sprite3[row]|=1;
 			if (image[row*xsize+(col+32)]!=0) sprite4[row]|=1;
 			if (image[row*xsize+(col+40)]!=0) sprite5[row]|=1;
+
+			if (image[row*xsize+(col+0)]!=0) {
+				colors[row]=image[row*xsize+(col+0)];
+			}
+			if (image[row*xsize+(col+8)]!=0) {
+				colors[row]=image[row*xsize+(col+8)];
+			}
+			if (image[row*xsize+(col+16)]!=0) {
+				colors[row]=image[row*xsize+(col+16)];
+			}
+			if (image[row*xsize+(col+24)]!=0) {
+				colors[row]=image[row*xsize+(col+24)];
+			}
+			if (image[row*xsize+(col+32)]!=0) {
+				colors[row]=image[row*xsize+(col+32)];
+			}
+			if (image[row*xsize+(col+40)]!=0) {
+				colors[row]=image[row*xsize+(col+40)];
+			}
+
 		}
 	}
 
+	if (do_colors) {
+		dump_colors(outfile,name,0,start_line,ysize,colors,flipped,row_skip);
+	}
 
 	dump_sprite(outfile,name,0,start_line,ysize,sprite0,flipped,row_skip);
 	dump_sprite(outfile,name,1,start_line,ysize,sprite1,flipped,row_skip);
