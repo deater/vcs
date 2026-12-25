@@ -358,11 +358,46 @@ cc_pf_loop:
 	sta	PF2				;			3
 ; 31
 
-	sta	WSYNC
-	sta	WSYNC
+
+
 	sta	WSYNC
 
+	;=======================================
+	; line 2
+
+
+	sta	WSYNC
+
+	;=======================================
+	; line 3
+
+	sta	WSYNC
+
+	;=======================================
+	; line 4
+
 	inx
+
+
+	cpx	#24
+	bne	no_bg_color
+	lda	#$a
+	sta	COLUBK
+
+no_bg_color:
+
+	; x already /4
+
+;	txa
+;	lsr
+;	lsr
+;	lsr
+;	tay
+;	lda	bg_colors,Y
+;	sta	COLUBK
+
+
+
 	cpx	#48
 	sta	WSYNC
 	bne	cc_pf_loop
@@ -398,6 +433,11 @@ done_cc:
 	rts
 ; 31
 
+
+
+bg_colors:	; 0..96=0, 96..128=a 128+=c
+		; /32 = 0..3, 4 5
+	.byte	0,0,0, $a, $c,$c
 
 
 
