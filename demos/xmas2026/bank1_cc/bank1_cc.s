@@ -127,23 +127,12 @@ dont_change_location:
 	;===================================
 	; init if necessary -- scanlines 25
 	;===================================
-.if 0
-; 0
-	lda	sprite_nusiz_data,X					; 4
-	sta	NUSIZ0							; 3
+;0
+	lda	#NUSIZ_QUAD_SIZE					; 2
 	sta	NUSIZ1							; 3
-; 10
+	lda	#NUSIZ_DOUBLE_SIZE					; 2
+	sta	NUSIZ0							; 3
 
-	lda	sprite0_bounce_high_data,X
-	sta	BOUNCE_SPRITE0_HIGH
-	lda	sprite1_bounce_high_data,X
-	sta	BOUNCE_SPRITE1_HIGH
-
-;	lda	#CTRLPF_PFP			; behind		; 2
-	lda	#0
-	sta	CTRLPF							; 3
-; 15
-.endif
 	sta	WSYNC
 
 
@@ -152,146 +141,73 @@ dont_change_location:
 	;==============================
 	jsr	inc_frame		; 48
 
-
 	sta	WSYNC
 
 	;============]============================
 	; scanline 27/28/29: set SPRITE0_X
 	;=========================================
 
-	lda	SPRITE0_X
-	ldx	#0		; sprite0
-	jsr	set_pos_x	; takes 3 scanlines
-
-; 6
+	sta	WSYNC
+	sta	WSYNC
+	sta	WSYNC
 
 	;============]============================
 	; scanline 30/31/32: set SPRITE1_X
 	;=========================================
 
-	lda	SPRITE1_X
-	ldx	#1		; sprite1
-	jsr	set_pos_x
-
-; 6
-
+	sta	WSYNC
+	sta	WSYNC
+	sta	WSYNC
 
 
 	;=========================================
 	; scanline 33: move sprite0
 	;=========================================
-.if 0
-
-; 6
-	lda	SPRITE0_XADD						; 3
-; 9
-	; XADD in A
-	clc								; 2
-	adc	SPRITE0_X						; 3
-	sta	SPRITE0_X						; 3
-	cmp	BOUNCE_SPRITE0_HIGH					; 3
-	bcs	sprite0_invert_x	; bge				; 2/3
-	cmp	#BOUNCE_SPRITE0_LOW					; 2
-	bcs	done_sprite0_x		; bge				; 2/3
-								;============
-								; 17 worst
-sprite0_invert_x:
-; 25
-	lda	SPRITE0_XADD						; 3
-	eor	#$FF							; 2
-	tay								; 2
-	iny								; 2
-	sty	SPRITE0_XADD						; 3
-; 37
-
-done_sprite0_x:
-
-	lda	SPRITE0_YADD						; 3
-; 40
-	clc								; 2
-	adc	SPRITE0_Y						; 3
-	sta	SPRITE0_Y						; 3
-	cmp	#164							; 2
-
-	bcs	sprite0_invert_y	; bge				; 2/3
-	cmp	#8							; 2
-	bcs	done_sprite0_y		; bge				; 2/3
-								;============
-								; 16 worst
-
-sprite0_invert_y:
-; 56
-	lda	SPRITE0_YADD						; 3
-	eor	#$FF							; 2
-	tay								; 2
-	iny								; 2
-	sty	SPRITE0_YADD						; 3
-
-	; make so goes behind playfield?
-
-;	lda	#CTRLPF_PFP
-;	sta	CTRLPF
-
-; 68
-done_sprite0_y:
-.endif
 	sta	WSYNC
 
 
 	;=========================================
 	; scanline 34: move sprite1
 	;=========================================
-.if 0
-; 0
-	lda	SPRITE1_XADD						; 3
-	clc								; 2
-	adc	SPRITE1_X						; 3
-	sta	SPRITE1_X						; 3
-	cmp	BOUNCE_SPRITE1_HIGH					; 3
-	bcs	sprite1_invert_x	; bge				; 2/3
-	cmp	#BOUNCE_SPRITE1_LOW					; 2
-	bcs	done_sprite1_x		; bge				; 2/3
-								;============
-								; 19 worst
-
-sprite1_invert_x:
-; 18
-	lda	SPRITE1_XADD						; 3
-	eor	#$FF							; 2
-	clc								; 2
-	adc	#1							; 2
-	sta	SPRITE1_XADD						; 3
-; 30
-
-done_sprite1_x:
-
-	; TODO: change color?
-.endif
 	sta	WSYNC
-	sta	HMOVE		; finalize fine adjust
 
 	;================================================
-	; VBLANK scanline 35/36 -- init sprites
+	; VBLANK scanline 35/36 -- init/position sprites
 	;================================================
 
 	; various init
-
+; 0
 	lda	#$56		; medium purple				; 2
 	sta	COLUP0		; set sprite0 color			; 3
 	sta	COLUP1		; set sprite1 color			; 3
-
+; 8
 	lda	#$00							; 2
 	sta	COLUBK		; black background			; 3
 	sta	VDELP0							; 3
 	sta	VDELP1		; turn off delay			; 3
+; 19
+	sta	HMP1		; sprite0 fine tune			; 3
+	lda	#$10							; 2
+	sta	HMP0		; sprite1 fine tune			; 3
+; 27
+	lda	$80		; nop3
+	nop
+	nop
+	nop
+	nop
+; 42
+	; want to happen at 42
+	sta	RESP1		; x=80					; 3
+	sta	RESP0		; x=72					; 3
 
-	; reflect sprite 1
-
-	lda	#$8							; 2
-	sta	REFP1							; 3
 
 	sta	WSYNC
+	sta	HMOVE
+
+	; ?????
+
 	sta	WSYNC
+
 
 	;=================================
 	; VBLANK scanline 37
@@ -365,6 +281,23 @@ cc_pf_loop:
 	;=======================================
 	; line 2
 
+	cpx	#27
+	bcc	skip_sprite1
+	cpy	#25
+	bcs	skip_sprite1
+
+	lda	rfp2_sprite0_colors,Y
+	sta	COLUP1
+	lda	rfp2_sprite1_colors,Y
+	sta	COLUP0
+	lda	rfp2_sprite00,Y
+	sta	GRP1
+	lda	rfp2_sprite10,Y
+	sta	GRP0
+
+	iny			;
+
+skip_sprite1:
 
 	sta	WSYNC
 
@@ -376,8 +309,25 @@ cc_pf_loop:
 	;=======================================
 	; line 4
 
-	inx
+	cpx	#27
+	bcc	skip_sprite2
+	cpy	#25
+	bcs	skip_sprite2
 
+	lda	rfp2_sprite0_colors,Y
+	sta	COLUP1
+	lda	rfp2_sprite1_colors,Y
+	sta	COLUP0
+	lda	rfp2_sprite00,Y
+	sta	GRP1
+	lda	rfp2_sprite10,Y
+	sta	GRP0
+
+	iny
+skip_sprite2:
+
+
+	inx
 
 	cpx	#24
 	bne	no_bg_color
@@ -442,3 +392,6 @@ bg_colors:	; 0..96=0, 96..128=a 128+=c
 
 
 .include "ehsteve.inc"
+;.include "rfp_sprite.inc"
+.include "rfp2_sprite0.inc"
+.include "rfp2_sprite1.inc"
