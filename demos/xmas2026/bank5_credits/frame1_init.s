@@ -22,8 +22,6 @@ setup_credits_1:
 
 	;============================ now 12
 
-	;============================ now 121
-
 	lda	#<greets0
 	sta	INL
 	lda	#>greets0
@@ -31,7 +29,7 @@ setup_credits_1:
 	ldx	#0
 	jsr	rom_to_256_copy
 
-	;============================ now 121
+	;============================ now 63
 
 	lda	#<gp0
 	sta	INL
@@ -41,7 +39,7 @@ setup_credits_1:
 	jsr	rom_to_256_copy
 
 
-	;============================ now 121
+	;============================ now 114
 
 	lda	#<vid0
 	sta	INL
@@ -50,7 +48,7 @@ setup_credits_1:
 	ldx	#2
 	jsr	rom_to_256_copy
 
-	;============================ now 121
+	;============================ now 155
 
 	lda	#<holly_data
 	sta	INL
@@ -59,23 +57,14 @@ setup_credits_1:
 	ldx	#3
 	jsr	rom_to_256_copy
 
+	sta	WSYNC
 
-	;============================ now 171
-
-
-	; 4 from VSYNC
-	; 11 from MUSIC
-	; 34 for clear
-	; 25*3 for strings
-	; 50 for rom cpy
-
-	ldx	#(41+192)-(171)-8
-	jsr	repeat_wsync
-
-	;=========================== now 192
+	;============================ now 206
 
 	ldx	#29
 	jsr	common_overscan
+
+	;============================ now ???
 
 	; debug
 ;	jmp	setup_credits_1

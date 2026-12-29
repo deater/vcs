@@ -68,8 +68,8 @@ again:
 ;	sta	E7_SET_BANK4
 ;	jsr	do_plasma
 
-;	sta	E7_SET_BANK1
-;	jsr	do_cc
+	sta	E7_SET_BANK1
+	jsr	do_cc
 
 	sta	E7_SET_BANK5
 	jsr	do_credits

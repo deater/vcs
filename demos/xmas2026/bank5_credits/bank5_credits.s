@@ -17,12 +17,7 @@ do_credits:
 
 .include "frame1_init.s"
 
-; init frame2
 
-;.include "frame2_init.s"
-
-	jmp	start_credits
-.align $100
 start_credits:
 
 	;=================
@@ -81,18 +76,21 @@ start_credits:
 	stx	GRP1							; 3
 	stx	CTRLPF		; unreflect playfield
 	stx	COLUBK		; background color			; 3
-	sta	COLUPF		; playfield color
+	stx	COLUPF		; playfield color
 
-	ldx	#0							; 2
+;	ldx	#0							; 2
 	stx	REFP1			; don't reflect sprite1		; 3
 
 	stx	VBLANK			; turn on beam			; 3
 
+	jmp	some_align
+.align $100
+some_align:
 	sta	WSYNC
 
 	;=============================================
 	;=============================================
-	; draw framebuffer
+	; draw top credits
 	;=============================================
 	;=============================================
 	; 42
@@ -130,10 +128,7 @@ start_credits:
 	sta	VDELP0							; 3
 	sta	VDELP1							; 3
 ; 47
-	; number of lines to draw
-;	ldx	#42							; 2
-;	stx	SPRITE_LENGTH							; 3
-; 52
+
 	sta	WSYNC							; 3
 
 	;====================================
@@ -225,18 +220,15 @@ title_spriteloop:
 	; (need this to be 52 .. 54)
 ; 53
 
-
-; 63
 	inc	SPRITE_OFFSET						; 5
 	ldx	SPRITE_OFFSET						; 3
+; 61
 
 	lda	credits_colors,X	; 4
-;	lda	#$42
-;	nop
 	sta	COLUP0			; 3
 	sta	COLUP1			; 3
 
-;
+; 71
 	cpx	#42							; 2
 ; 73
 	bne	title_spriteloop					; 2/3
@@ -260,14 +252,25 @@ title_spriteloop:
 
 	;===============================================================
 	;===============================================================
+	; scanline 46 -- padding
 	;===============================================================
-	; scanline 46
-
+	;===============================================================
 
 	; 20 padding between
 
 	ldx	#20
 	jsr	repeat_wsync
+
+
+	;===============================================================
+	;===============================================================
+	;===============================================================
+	;===============================================================
+	; draw mirror
+	;===============================================================
+	;===============================================================
+	;===============================================================
+	;===============================================================
 
 
 	;===========================
@@ -349,24 +352,25 @@ mirror_spriteloop:
 	; (need this to be 52 .. 54)
 ; 53
 
-	; need 9 cycles of nops
-;	lda	$80
-;	lda	$80
-;	lda	$80
-
-	nop
-	nop
-	lda	$80
-;	lda	$80
-;	nop
-
-; 62
-	dec	SPRITE_OFFSET						; 5
-	dec	SPRITE_OFFSET						; 5
 	ldx	SPRITE_OFFSET						; 3
 
-;	cpx	SPRITE_LENGTH						; 3
+	lda	credits_colors,X
+	sta	COLUP0
+	sta	COLUP1
+
+;	nop
+;	nop
+;	nop
+;	nop
+;	nop
+
+; 63
+
+	dex								; 2
+	dex								; 2
+	stx	SPRITE_OFFSET						; 3
 ; 73
+
 	bpl	mirror_spriteloop					; 2/3
 	; 76  (goal is 76)
 
