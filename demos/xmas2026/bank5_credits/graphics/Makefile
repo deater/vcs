@@ -6,7 +6,7 @@ PNG2OVERLAY = ../../../../utils/png2overlay
 ZX02 = ~/research/6502_compression/zx02.git/build/zx02
 
 all:	hot_jones_pf.inc hot_jones_overlay.inc \
-	gp.inc vid.inc greets.inc
+	gp.inc vid.inc greets.inc holly.inc
 
 
 ###
@@ -33,6 +33,11 @@ vid.inc:	vid.png
 
 greets.inc:	greets.png
 	$(PNG2SPRITE) -n greets -s 0 -l 84 -w 2 -r 2 greets.png greets.inc
+
+###
+
+holly.inc:	holly.png
+	$(PNG2SPRITE) -n holly -s 0 -l 84 -w 2 -r 2 holly.png holly.inc
 
 
 

@@ -19,7 +19,7 @@ do_credits:
 
 ; init frame2
 
-.include "frame2_init.s"
+;.include "frame2_init.s"
 
 	jmp	start_credits
 .align $100
@@ -449,8 +449,8 @@ vid_data:
 	.include "vid.inc"
 greets_data:
 	.include "greets.inc"
-random_data:
-	.incbin "random.bin"
+holly_data:
+	.include "holly.inc"
 
 	.include "hot_jones_pf.inc"
 	.include "hot_jones_overlay.inc"

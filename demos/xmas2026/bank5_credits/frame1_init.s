@@ -52,9 +52,9 @@ setup_credits_1:
 
 	;============================ now 121
 
-	lda	#<random_data
+	lda	#<holly_data
 	sta	INL
-	lda	#>random_data
+	lda	#>holly_data
 	sta	INH
 	ldx	#3
 	jsr	rom_to_256_copy
