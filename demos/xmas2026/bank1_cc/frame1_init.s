@@ -79,7 +79,7 @@ setup_cc_1:
 
 
 
-	ldx	#(191-100)
+	ldx	#(191-100-1)
 	jsr	repeat_wsync
 
 
@@ -101,6 +101,3 @@ setup_cc_1:
 
 	; debug
 ;	jmp	setup_cc_1
-
-
-
