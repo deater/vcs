@@ -39,14 +39,14 @@ cc_effect:
 	;====================================
 
 	;=============================
-	; scanlines 0..11 (unused)
+	; scanlines 0..17 (unused)
 	;=============================
 
-	ldx	#12
+	ldx	#17
 	jsr	repeat_wsync
 ; 8
 	;================================
-	; play music -- scanlines 12..22
+	; play music -- scanlines 18..28
 	;================================
 	; takes 11 lines, doesn't WSYNC at end?
 
@@ -56,7 +56,7 @@ cc_effect:
 
 
 	;===================================
-	; setup effect -- scanlines 23
+	; setup effect -- scanlines 29
 	;===================================
 	; switch effects as needed
 
@@ -95,7 +95,7 @@ same_effect:
 	sta	WSYNC
 
 	;===================================
-	; init if necessary -- scanlines 24
+	; init if necessary -- scanlines 30
 	;===================================
 .if 0
 ; 0
@@ -125,7 +125,7 @@ dont_change_location:
 	sta	WSYNC
 
 	;===================================
-	; init if necessary -- scanlines 25
+	; init if necessary -- scanlines 31
 	;===================================
 ;0
 	lda	#NUSIZ_QUAD_SIZE					; 2
@@ -137,28 +137,11 @@ dont_change_location:
 
 
 	;==============================
-	; scaline 26 -- incremement frame
+	; scaline 32 -- incremement frame
 	;==============================
 	jsr	inc_frame		; 48
 
 	sta	WSYNC
-
-	;============]============================
-	; scanline 27/28/29: set SPRITE0_X
-	;=========================================
-
-	sta	WSYNC
-	sta	WSYNC
-	sta	WSYNC
-
-	;============]============================
-	; scanline 30/31/32: set SPRITE1_X
-	;=========================================
-
-	sta	WSYNC
-	sta	WSYNC
-	sta	WSYNC
-
 
 	;=========================================
 	; scanline 33: move sprite0
@@ -186,19 +169,19 @@ dont_change_location:
 	sta	VDELP0							; 3
 	sta	VDELP1		; turn off delay			; 3
 ; 19
+	lda	#$E0							; 2
 	sta	HMP1		; sprite0 fine tune			; 3
-	lda	#$10							; 2
+	lda	#$F0							; 2
 	sta	HMP0		; sprite1 fine tune			; 3
-; 27
+; 29
 	lda	$80		; nop3
 	nop
 	nop
 	nop
-	nop
-; 42
-	; want to happen at 42
-	sta	RESP1		; x=80					; 3
-	sta	RESP0		; x=72					; 3
+; 39
+	; want to happen at 39
+	sta	RESP1		; x=??					; 3
+	sta	RESP0		; x=??					; 3
 
 
 	sta	WSYNC
@@ -245,10 +228,12 @@ dont_change_location:
 	;========================================================
 	;========================================================
 	; 192 scanlines
-
 	;=================================================
 
-	ldx	#0
+;	ldx	#0
+
+	lda	$80	; nop3
+
 
 cc_pf_loop:
 ; 3
@@ -281,7 +266,7 @@ cc_pf_loop:
 	;=======================================
 	; line 2
 
-	cpx	#27
+	cpx	#30
 	bcc	skip_sprite1
 	cpy	#25
 	bcs	skip_sprite1
@@ -309,7 +294,7 @@ skip_sprite1:
 	;=======================================
 	; line 4
 
-	cpx	#27
+	cpx	#30
 	bcc	skip_sprite2
 	cpy	#25
 	bcs	skip_sprite2
@@ -326,6 +311,7 @@ skip_sprite1:
 	iny
 skip_sprite2:
 
+	; adjust background color
 
 	inx
 
@@ -335,17 +321,6 @@ skip_sprite2:
 	sta	COLUBK
 
 no_bg_color:
-
-	; x already /4
-
-;	txa
-;	lsr
-;	lsr
-;	lsr
-;	tay
-;	lda	bg_colors,Y
-;	sta	COLUBK
-
 
 
 	cpx	#48
@@ -392,6 +367,5 @@ bg_colors:	; 0..96=0, 96..128=a 128+=c
 
 
 .include "ehsteve.inc"
-;.include "rfp_sprite.inc"
 .include "rfp2_sprite0.inc"
 .include "rfp2_sprite1.inc"
