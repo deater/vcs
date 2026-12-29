@@ -1,8 +1,56 @@
-xmas 2600
+technically still xmas 2026/2600
 -
 Atari 2600/VCS Demo
 requires cartridge with e7 mapper
 
-by Deater / dSr
+by Deater
+	VMW Productions
+	Guinea Pig Gang
 
+*NO AI WAS USED WHEN MAKING THIS*
 
+16k cart but not using it all
+
+E7 cart has:
+	1.5k ROM (always mapped)
+	7 x 2k ROM (bank switched)
+	4 x 256B RAM (bank switched)
+	1 x 1k RAM (bank switched)
+
+This is still showing off some of
+the E7 mapper capabilities
+
+It is running code off the 1k RAM
+this time (this should work, though
+untested as my E7 devel cart with
+the ripped-out-of Burgertime chip
+is at work)
+
+Scene1:
+	??
+Scene2:
+	??
+Scene3:
+	Ready for Primetime Dance
+	This is from the Homestar Runner
+		"Decemberween in July"
+	special and is tied to the music
+	being used.
+
+	It is using the 256B RAM for the
+	animation even though it's not
+	necessary
+
+Scene4:
+	Credits, similar to my "Irix 2600"
+	demo
+
+	Using the 256B RAM	
+
+Music:
+	"Jingle Bells"
+	Based on demo from old Casio/Radio Shack
+	organs.  I made a 3-channel PT3 for a
+	2024 XMAS demo, this is more or less
+	the same music just with the middle channel
+	removed
