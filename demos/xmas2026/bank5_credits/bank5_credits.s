@@ -131,8 +131,8 @@ start_credits:
 	sta	VDELP1							; 3
 ; 47
 	; number of lines to draw
-	ldx	#42							; 2
-	stx	SPRITE_LENGTH							; 3
+;	ldx	#42							; 2
+;	stx	SPRITE_LENGTH							; 3
 ; 52
 	sta	WSYNC							; 3
 
@@ -225,16 +225,19 @@ title_spriteloop:
 	; (need this to be 52 .. 54)
 ; 53
 
-	; need 9 cycles of nops
-	lda	$80
-	lda	$80
-	lda	$80
 
-
-; 62
+; 63
 	inc	SPRITE_OFFSET						; 5
 	ldx	SPRITE_OFFSET						; 3
-	cpx	SPRITE_LENGTH						; 3
+
+	lda	credits_colors,X	; 4
+;	lda	#$42
+;	nop
+	sta	COLUP0			; 3
+	sta	COLUP1			; 3
+
+;
+	cpx	#42							; 2
 ; 73
 	bne	title_spriteloop					; 2/3
 	; 76  (goal is 76)
@@ -453,3 +456,16 @@ random_data:
 	.include "hot_jones_overlay.inc"
 
 	.include "sprinkles.inc"
+
+; credits colors
+credits_colors:
+.byte	$0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E	; 0	; 14 = $0e = white
+.byte	$0E,$0E				; 8
+.byte	$C8,$C8,$C8,$C8,$C8,$C8		; 10
+.byte	$C8,$C8,$C8,$C8			; 16
+.byte	$C8,$C8,$C8,$C8			; 20	; 200 = $C8= light green
+.byte	$C8,$C8				; 24
+;
+.byte	$46,$46,$46,$46,$46,$46		; 26	; 70 = $46 = light red
+.byte	$46,$46,$46,$46,$46,$46		; 32
+.byte	$46,$46,$46,$46			; 40
