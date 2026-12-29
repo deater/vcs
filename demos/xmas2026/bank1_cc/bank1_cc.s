@@ -259,6 +259,24 @@ cc_pf_loop:
 	sta	PF2				;			3
 ; 31
 
+	;===============================
+	; Set BANK for SPRITES
+
+	txa
+	pha
+
+	lda	FRAMEL
+	lsr
+	lsr
+	lsr
+	and	#$3
+	tax
+
+	; set bank
+	sta	E7_SET_256_BANK0,X
+
+	pla
+	tax
 
 
 	sta	WSYNC
@@ -266,8 +284,6 @@ cc_pf_loop:
 	;=======================================
 	; line 2
 
-	; set bank
-	sta	E7_SET_256_BANK0
 
 	cpx	#30
 	bcc	skip_sprite1
@@ -383,3 +399,24 @@ bg_colors:	; 0..96=0, 96..128=a 128+=c
 
 .include "rfp2_f0_sprite0.inc"
 .include "rfp2_f0_sprite1.inc"
+
+;==========================
+; frame1 data
+
+.include "rfp2_f1_sprite0.inc"
+.include "rfp2_f1_sprite1.inc"
+
+;==========================
+; frame2 data
+
+.include "rfp2_f2_sprite0.inc"
+.include "rfp2_f2_sprite1.inc"
+
+;==========================
+; frame2 data
+
+.include "rfp2_f3_sprite0.inc"
+.include "rfp2_f3_sprite1.inc"
+
+
+

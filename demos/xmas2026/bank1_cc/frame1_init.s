@@ -38,9 +38,9 @@ setup_cc_1:
 	;==================================
 	; copy frame1 sprites
 
-	lda	#<rfp2_f0_sprite0_colors
+	lda	#<rfp2_f1_sprite0_colors
 	sta	INL
-	lda	#>rfp2_f0_sprite0_colors
+	lda	#>rfp2_f1_sprite0_colors
 	sta	INH
 
 	ldx	#1				; which 256 bank
@@ -52,9 +52,9 @@ setup_cc_1:
 	;==================================
 	; copy frame2 sprites
 
-	lda	#<rfp2_f0_sprite0_colors
+	lda	#<rfp2_f2_sprite0_colors
 	sta	INL
-	lda	#>rfp2_f0_sprite0_colors
+	lda	#>rfp2_f2_sprite0_colors
 	sta	INH
 
 	ldx	#2				; which 256 bank
@@ -66,9 +66,9 @@ setup_cc_1:
 	;==================================
 	; copy frame3 sprites
 
-	lda	#<rfp2_f0_sprite0_colors
+	lda	#<rfp2_f3_sprite0_colors
 	sta	INL
-	lda	#>rfp2_f0_sprite0_colors
+	lda	#>rfp2_f3_sprite0_colors
 	sta	INH
 
 	ldx	#3				; which 256 bank
