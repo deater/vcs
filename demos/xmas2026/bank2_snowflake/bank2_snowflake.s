@@ -93,29 +93,12 @@ start_desktop:
 	;===================
 	;
 ; 0
-	; setup first char twist
+	; setup playfield colors
 
-
-;	lda	FRAMEL
-;	lsr
-;	lsr
-;	clc
-;	adc	TEMP
-
-;	and	#$7
-
-
-;	lda	FRAMEL
-;	lsr
-;	lsr
-
-;	and	#$7
-;	tay
-;	lda	sine_offsets,Y
-;	sta	HMP0
+	lda	#$0e
+	sta	COLUPF
 
 	sta	WSYNC
-;	sta	HMOVE
 
 
 	;=======================
@@ -129,8 +112,11 @@ start_desktop:
 
 	stx	GRP0							; 3
 	stx	GRP1							; 3
-	stx	CTRLPF		; unreflect playfield			; 3
 	stx	REFP1		; don't reflect sprite1			; 3
+
+	lda	#CTRLPF_REF						; 2
+	sta	CTRLPF		; reflect playfield			; 3
+
 
 	; turn off sprite delay
 	stx	VDELP0							; 3
@@ -151,57 +137,92 @@ start_desktop:
 
 	;=============================================
 	;=============================================
-	; draw desktop
+	; draw snowflake
+	;=============================================
 	;=============================================
 
 
-snowflake_loop:
+draw_snowflake:
+
 ; 0
 
-	ldy	#0			; /12 counter
-	ldx	#0			; row
-	stx	TEMP
+	ldy	#0			; /12 counter			; 2
+	ldx	#0			; row				; 2
+	stx	TEMP			; saved row			; 3
+	lda	$80			; nop3
+
+	;=======================================
+	; snowflake loop
+
 snowflake_inner:
 
-	lda	merry_christmas,X
-	sta	GRP0
+; 10
+	lda	merry_christmas,X	; load xmas string data		; 4
+	sta	GRP0			; store out to sprite		; 3
+; 17
 
-	iny
-	cpy	#12
-	bne	no_shift
+	iny				; see if need to sine		; 2
+	cpy	#12			; only do it every 12 rows	; 2
+	bne	no_shift						; 2/3
+; 23
 
-;	clc
-;	lda	FRAMEL
-;	lsr
-;	lsr
+	;===========================
+	; shift sine
 
-	inc	TEMP
+	inc	TEMP			; ?				; 5
 
-	lda	FRAMEL
-	lsr
-	lsr
-	lsr
-	clc
-	adc	TEMP
-
-	and	#$7
-	tay
-	lda	sine_offsets,Y
-	sta	HMP0
-
-	ldy	#0
-
-	sta	WSYNC
-	sta	HMOVE
+; 28
+	lda	FRAMEL			; adjust based on FRAME		; 3
+	lsr								; 2
+	lsr								; 2
+	lsr								; 2
+	clc								; 2
+	adc	TEMP							; 3
+; 31
+	and	#$7							; 2
+	tay								; 2
+; 46
+	lda	sine_offsets,Y						; 4
+; 50
+	ldy	#0							; 2
+; 52
 	jmp	done_shift
+
+	;======================================
+	; no shift
 no_shift:
-	sta	WSYNC
+; 24
+	tya
+	pha
+
+	txa
+	lsr
+	lsr
+	tay
+
+	lda	#0
+;	lda	snowflake_playfield0_left,Y
+	sta	PF0
+	lda	snowflake_playfield1_left,Y
+	sta	PF1
+	lda	snowflake_playfield2_left,Y
+	sta	PF2
+
+	pla
+	tay
+
+	lda	#0			; don't	shift			; 2
 
 done_shift:
+; 26/55
+	sta	HMP0							; 3
+; 29/58
+	sta	WSYNC
+	sta	HMOVE							; 3
 
-	inx
-	cpx	#191
-	bne	snowflake_inner
+	inx								; 2
+	cpx	#191							; 2
+	bne	snowflake_inner						; 3/2
 
 
 done_loop:
@@ -287,3 +308,5 @@ start_value:
 	.byte +3
 
 .endif
+
+.include "snowflake_pf.inc"
