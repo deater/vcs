@@ -61,11 +61,13 @@ PF1	=	$0E
 PF2	=	$0F
 
 
-RESP0	=	$10
-RESP1	=	$11
-RESM0	=	$12
-RESM1	=	$13
-RESBL	=	$14	; reset ball
+; reset location, write to set X location to current beam
+; position (within 15 pixels)
+RESP0	=	$10	; sprite0
+RESP1	=	$11	; sprite1
+RESM0	=	$12	; missile0
+RESM1	=	$13	; missile1
+RESBL	=	$14	; ball
 
 ; Audio
 AUDC0	=	$15	; audio control, 4 bits

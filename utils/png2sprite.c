@@ -114,6 +114,7 @@ int main(int argc, char **argv) {
 	int colors[192];
 	int c,debug=0;
 	int do_colors=0;
+	int bgcolor=0;
 
 	char input_filename[BUFSIZ],output_filename[BUFSIZ];
 	unsigned char *image;
@@ -184,7 +185,8 @@ int main(int argc, char **argv) {
 		exit(-1);
 	}
 
-	if (loadpng(input_filename,&image,&xsize,&ysize,PNG_WHOLETHING,pixel_width)<0) {
+	if (loadpng(input_filename,&image,&xsize,&ysize,
+			PNG_WHOLETHING,1)<0) {
 		fprintf(stderr,"Error loading png!\n");
 		exit(-1);
 	}
@@ -227,31 +229,47 @@ int main(int argc, char **argv) {
 			sprite3[row]<<=1;
 			sprite4[row]<<=1;
 			sprite5[row]<<=1;
-			if (image[row*xsize+(col+0)]!=0) sprite0[row]|=1;
-			if (image[row*xsize+(col+8)]!=0) sprite1[row]|=1;
-			if (image[row*xsize+(col+16)]!=0) sprite2[row]|=1;
-			if (image[row*xsize+(col+24)]!=0) sprite3[row]|=1;
-			if (image[row*xsize+(col+32)]!=0) sprite4[row]|=1;
-			if (image[row*xsize+(col+40)]!=0) sprite5[row]|=1;
+			if (image[row*xsize+(col*pixel_width+0*pixel_width)]!=0)
+				sprite0[row]|=1;
+			if (image[row*xsize+(col*pixel_width+8*pixel_width)]!=0)
+				sprite1[row]|=1;
+			if (image[row*xsize+(col*pixel_width+16*pixel_width)]!=0)
+				sprite2[row]|=1;
+			if (image[row*xsize+(col*pixel_width+24*pixel_width)]!=0)
+				sprite3[row]|=1;
+			if (image[row*xsize+(col*pixel_width+32*pixel_width)]!=0)
+				sprite4[row]|=1;
+			if (image[row*xsize+(col*pixel_width+40*pixel_width)]!=0)
+				sprite5[row]|=1;
 
-			if (image[row*xsize+(col+0)]!=0) {
-				colors[row]=image[row*xsize+(col+0)];
-			}
-			if (image[row*xsize+(col+8)]!=0) {
-				colors[row]=image[row*xsize+(col+8)];
-			}
-			if (image[row*xsize+(col+16)]!=0) {
-				colors[row]=image[row*xsize+(col+16)];
-			}
-			if (image[row*xsize+(col+24)]!=0) {
-				colors[row]=image[row*xsize+(col+24)];
-			}
-			if (image[row*xsize+(col+32)]!=0) {
-				colors[row]=image[row*xsize+(col+32)];
-			}
-			if (image[row*xsize+(col+40)]!=0) {
-				colors[row]=image[row*xsize+(col+40)];
-			}
+	if ((image[row*xsize+(col*pixel_width+0*pixel_width)]!=bgcolor) &&
+		(colors[row]==0)) {
+		printf("Setting color row %d col %d to $%02X\n",
+			row,col,image[row*xsize+(col*pixel_width+0*pixel_width)]);
+		colors[row]=image[row*xsize+(col*pixel_width+0*pixel_width)];
+	}
+#if 0
+	if ((image[row*xsize+(col*pixel_width+8*pixel_width)]!=bgcolor) &&
+		(colors[row]==0)) {
+		colors[row]=image[row*xsize+(col*pixel_width+8*pixel_width)];
+	}
+	if ((image[row*xsize+(col*pixel_width+16*pixel_width)]!=bgcolor) &&
+		(colors[row]==0)) {
+		colors[row]=image[row*xsize+(col*pixel_width+16*pixel_width)];
+	}
+	if ((image[row*xsize+(col*pixel_width+24*pixel_width)]!=bgcolor) &&
+		(colors[row]==0)) {
+		colors[row]=image[row*xsize+(col*pixel_width+24*pixel_width)];
+	}
+	if ((image[row*xsize+(col*pixel_width+32*pixel_width)]!=bgcolor) &&
+		(colors[row]==0)) {
+		colors[row]=image[row*xsize+(col*pixel_width+32*pixel_width)];
+	}
+	if ((image[row*xsize+(col*pixel_width+40*pixel_width)]!=bgcolor) &&
+		(colors[row]==0)) {
+		colors[row]=image[row*xsize+(col*pixel_width+40*pixel_width)];
+	}
+#endif
 
 		}
 	}
