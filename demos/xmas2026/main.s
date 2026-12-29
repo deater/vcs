@@ -99,6 +99,7 @@ do_play_music:
 
 .include "bank7_to_256_copy.s"
 .include "rom_to_256_copy.s"
+.include "rom_to_256_copy_108.s"
 
 .align $100
 	.include "position.s"

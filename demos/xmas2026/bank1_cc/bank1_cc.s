@@ -15,7 +15,7 @@
 do_cc:
 
 
-;.include "frame1_init.s"
+.include "frame1_init.s"
 
 
 cc_effect:
@@ -266,18 +266,27 @@ cc_pf_loop:
 	;=======================================
 	; line 2
 
+	; set bank
+	sta	E7_SET_256_BANK0
+
 	cpx	#30
 	bcc	skip_sprite1
-	cpy	#25
+	cpy	#27
 	bcs	skip_sprite1
 
-	lda	rfp2_sprite0_colors,Y
+SPRITE0_COLOR_OFFSET = 0
+SPRITE0_SPRITE_OFFSET = 27
+SPRITE1_COLOR_OFFSET = 54
+SPRITE1_SPRITE_OFFSET = 81
+
+
+	lda	E7_256B_READ_ADDR+SPRITE0_COLOR_OFFSET,Y
 	sta	COLUP1
-	lda	rfp2_sprite1_colors,Y
+	lda	E7_256B_READ_ADDR+SPRITE1_COLOR_OFFSET,Y
 	sta	COLUP0
-	lda	rfp2_sprite00,Y
+	lda	E7_256B_READ_ADDR+SPRITE0_SPRITE_OFFSET,Y
 	sta	GRP1
-	lda	rfp2_sprite10,Y
+	lda	E7_256B_READ_ADDR+SPRITE1_SPRITE_OFFSET,Y
 	sta	GRP0
 
 	iny			;
@@ -296,16 +305,16 @@ skip_sprite1:
 
 	cpx	#30
 	bcc	skip_sprite2
-	cpy	#25
+	cpy	#27
 	bcs	skip_sprite2
 
-	lda	rfp2_sprite0_colors,Y
+	lda	E7_256B_READ_ADDR+SPRITE0_COLOR_OFFSET,Y
 	sta	COLUP1
-	lda	rfp2_sprite1_colors,Y
+	lda	E7_256B_READ_ADDR+SPRITE1_COLOR_OFFSET,Y
 	sta	COLUP0
-	lda	rfp2_sprite00,Y
+	lda	E7_256B_READ_ADDR+SPRITE0_SPRITE_OFFSET,Y
 	sta	GRP1
-	lda	rfp2_sprite10,Y
+	lda	E7_256B_READ_ADDR+SPRITE1_SPRITE_OFFSET,Y
 	sta	GRP0
 
 	iny
@@ -365,7 +374,12 @@ bg_colors:	; 0..96=0, 96..128=a 128+=c
 	.byte	0,0,0, $a, $c,$c
 
 
-
+;========================
+; bakground data
 .include "ehsteve.inc"
-.include "rfp2_sprite0.inc"
-.include "rfp2_sprite1.inc"
+
+;==========================
+; frame0 data
+
+.include "rfp2_f0_sprite0.inc"
+.include "rfp2_f0_sprite1.inc"

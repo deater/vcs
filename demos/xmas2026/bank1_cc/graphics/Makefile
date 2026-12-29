@@ -6,7 +6,7 @@ PNG2OVERLAY = ../../../../utils/png2overlay
 ZX02 = ~/research/6502_compression/zx02.git/build/zx02
 
 all:	ehsteve_top.inc ehsteve_bottom.inc rfp_sprite.inc \
-	rfp2_sprite0.inc rfp2_sprite1.inc
+	rfp2_f0_sprite0.inc rfp2_f0_sprite1.inc
 
 ###
 
@@ -25,11 +25,11 @@ rfp_sprite.inc:	rfp.png
 
 # s=start line  l=end line w=width r=row  skip
 
-rfp2_sprite0.inc:	rfp2.png
-	$(PNG2SPRITE) -c -n rfp2_sprite0 -s 29 -l 54 -w 4 -r 1 rfp2.png rfp2_sprite0.inc
+rfp2_f0_sprite0.inc:	rfp2_f0.png
+	$(PNG2SPRITE) -c -n rfp2_f0_sprite0 -s 28 -l 55 -w 4 -r 1 rfp2_f0.png rfp2_f0_sprite0.inc
 
-rfp2_sprite1.inc:	rfp2.png
-	$(PNG2SPRITE) -c -n rfp2_sprite1 -s 56 -l 81 -w 2 -r 1 rfp2.png rfp2_sprite1.inc
+rfp2_f0_sprite1.inc:	rfp2_f0.png
+	$(PNG2SPRITE) -c -n rfp2_f0_sprite1 -s 56 -l 83 -w 2 -r 1 rfp2_f0.png rfp2_f0_sprite1.inc
 
 
 

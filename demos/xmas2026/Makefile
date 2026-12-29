@@ -128,6 +128,7 @@ main.o:	main.s zp.inc framebuffer.s \
 	$(CALC_ADDRESS) -a 0x1A00 -s inc_frame main.lst >> common_routines.inc
 	$(CALC_ADDRESS) -a 0x1A00 -s bank7_to_256_copy main.lst >> common_routines.inc
 	$(CALC_ADDRESS) -a 0x1A00 -s rom_to_256_copy main.lst >> common_routines.inc
+	$(CALC_ADDRESS) -a 0x1A00 -s rom_to_256_copy_108 main.lst >> common_routines.inc
 	$(CALC_ADDRESS) -a 0x1A00 -s random8 main.lst >> common_routines.inc
 	cd bank0_title && make
 	$(CALC_ADDRESS) -a 0x1000 -s do_title bank0_title/bank0_title.lst > bank0_routines.inc
@@ -157,7 +158,7 @@ clean:
 	bank6_routines.inc common_routines.inc
 	cd bank0_title && make clean
 	cd bank1_cc && make clean
-#	cd bank2_snowflake && make clean
+	cd bank2_snowflake && make clean
 #	cd bank3_knowthis && make clean
 #	cd bank4_plasma && make clean
 	cd bank5_credits && make clean
