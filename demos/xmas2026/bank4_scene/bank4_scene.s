@@ -11,10 +11,10 @@
 
 
 line1 = $1900
-line2 = $1932
-line3 = $1964
-line4 = $1996
-line5 = $19C8
+line2 = $1900+$33
+line3 = $1900+$66
+line4 = $1900+$99
+line5 = $1900+$CC
 
 	;=======================
         ; winter scene
@@ -70,41 +70,33 @@ start_scene:
 	;====================
 	; switch effects as needed
 
-	ldx	WHICH_EFFECT                                            ; 3
-	lda	next_effect_l,X                                         ; 4
-	cmp	EFFECTL                                                 ; 3
-	bne	same_effect                                             ; 2/3
-
-	lda	next_effect_h,X                                         ; 4
-	cmp	EFFECTH                                                 ; 3
-	bne	same_effect                                             ; 2/3
-
-	inc	WHICH_EFFECT                                            ; 5
-same_effect:
 	sta	WSYNC
 
 
 	;====================
 	; now in scanline 35
 	;====================
-	; set up sierpinski
+	; set up snow
 
+	lda	#$0E
+	sta	COLUP0
+	sta	COLUP1
 
-	lda	FRAMEL
-	lsr
-	lsr
-	lsr
+	lda	#$0
+	sta	GRP0
+	sta	GRP1
 
-	sta	YY
+	lda	#NUSIZ_TWO_COPIES_WIDE
+	sta	NUSIZ0
+	sta	NUSIZ1
 
-;	lda	FRAMEH
-;	sta	EXTRACOL
+	sta	RESP0
 
-	lda	FRAMEL
-	asl
-	lda	FRAMEH
-	rol
-	sta	EXTRACOL
+	ldx	#1
+sp2_loop:
+	dex
+	bne	sp2_loop
+	sta	RESP1
 
         sta     WSYNC
 
@@ -156,6 +148,7 @@ same_effect:
 	ldx	#15
 	jsr	repeat_wsync
 
+	ldy	#0				; snow offset
 
 	sta	WSYNC
 
@@ -166,8 +159,10 @@ scene_loop:
 	;======================================
 	; BANK0
 
+BANK_SKIP = 4	; was 2
+
 	sta	E7_SET_256_BANK0					; 4
-	jsr	line1+2		; skip 4 cycles
+	jsr	line1+BANK_SKIP		; skip 4 cycles
 	jsr	line1
 	jsr	line1
 	jsr	line1
@@ -217,7 +212,7 @@ scene_loop:
 
 	sta	E7_SET_256_BANK1					; 4
 
-	jsr	line1+2		; skip 4 cycles
+	jsr	line1+BANK_SKIP	; skip 4 cycles
 	jsr	line1
 	jsr	line1
 	jsr	line1
@@ -267,7 +262,7 @@ scene_loop:
 
 	sta	E7_SET_256_BANK2					; 4
 
-	jsr	line1+2		; skip 4 cycles
+	jsr	line1+BANK_SKIP	; skip 4 cycles
 	jsr	line1
 	jsr	line1
 	jsr	line1
@@ -317,7 +312,7 @@ scene_loop:
 
 	sta	E7_SET_256_BANK3					; 4
 
-	jsr	line1+2		; skip 4 cycles
+	jsr	line1+BANK_SKIP	; skip 4 cycles
 	jsr	line1
 	jsr	line1
 	jsr	line1
@@ -424,8 +419,76 @@ scene_good:
 	; overscan for 30 scanlines
 	;==========================
 
-	ldx	#29
+	ldx	#7
 	jsr	common_overscan
+
+
+	;==========================
+	; handle snow
+	;==========================
+
+
+	; setup snow location
+
+	lda	FRAMEL							; 3
+	lsr								; 2
+	lsr								; 2
+	and	#$1f							; 2
+	sta	SNOW_TEMP						; 3
+
+	eor	#$10							; 2
+	sta	SNOW_TEMP2						; 3
+
+
+	ldx	#0							; 2
+	lda	#$18							; 2
+	sta	OUTH			; setup pointer			; 3
+
+	sta	WSYNC
+
+snow_loop:
+; 5
+	ldy	bank_lookup,X						; 4
+	sta	E7_SET_256_BANK0,Y					; 5
+; 14
+
+	lda	row_sprite0_lookup,X					; 4
+	sta	OUTL							; 3
+; 21
+
+
+	lda	#$00							; 2
+	cpx	SNOW_TEMP						; 2
+	bne	ig							; 2/3
+	lda	#$FF							; 2
+ig:
+;	8 or 7
+
+; 46
+	ldy	#0							; 2
+	sta	(OUTL),Y						; 6
+; 54
+
+	lda	#$00							; 2
+	cpx	SNOW_TEMP2						; 2
+	bne	ig2							; 2/3
+	lda	#$FF							; 2
+ig2:
+; 62
+	iny								; 2
+	iny								; 2
+	sta	(OUTL),Y						; 6
+; 72
+	inx								; 2
+; 74
+	sta	WSYNC
+
+; 0
+	cpx	#20							; 2
+	bne	snow_loop						; 2/3
+
+
+	sta	WSYNC
 
 	;========================
 	;
@@ -456,14 +519,6 @@ done_scene:
 .align $100
 draw_routine1:
 .incbin "draw_routine.bin"
-
-
-
-next_effect_l:
-	.byte   $00,$00
-next_effect_h:
-	.byte   $01,$ff
-
 
 
 	;========================================
@@ -506,9 +561,21 @@ bank_lookup:
 	.byte 3,3,3,3,3
 
 y_lookup:
-	.byte (0*50)+9,(1*50)+9,(2*50)+9,(3*50)+9,(4*50)+9
-	.byte (0*50)+9,(1*50)+9,(2*50)+9,(3*50)+9,(4*50)+9
-	.byte (0*50)+9,(1*50)+9,(2*50)+9,(3*50)+9,(4*50)+9
-	.byte (0*50)+9,(1*50)+9,(2*50)+9,(3*50)+9,(4*50)+9
+	.byte (0*51)+9,(1*51)+9,(2*51)+9,(3*51)+9,(4*51)+9
+	.byte (0*51)+9,(1*51)+9,(2*51)+9,(3*51)+9,(4*51)+9
+	.byte (0*51)+9,(1*51)+9,(2*51)+9,(3*51)+9,(4*51)+9
+	.byte (0*51)+9,(1*51)+9,(2*51)+9,(3*51)+9,(4*51)+9
+
+row_sprite0_lookup:
+	.byte (0*51)+1,(1*51)+1,(2*51)+1,(3*51)+1,(4*51)+1
+	.byte (0*51)+1,(1*51)+1,(2*51)+1,(3*51)+1,(4*51)+1
+	.byte (0*51)+1,(1*51)+1,(2*51)+1,(3*51)+1,(4*51)+1
+	.byte (0*51)+1,(1*51)+1,(2*51)+1,(3*51)+1,(4*51)+1
+
+
 
 .include  "scene.inc"
+
+.align $100
+
+;snow_data:

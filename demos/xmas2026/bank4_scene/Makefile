@@ -17,7 +17,7 @@ bank4_scene.o:	bank4_scene.s ../zp.inc \
 draw_routine.bin:	draw_routine.o
 	ld65 -o draw_routine.bin draw_routine.o -C $(LINKER_SCRIPT)/atari2600_1900_raw.inc
 
-draw_routine.o:	draw_routine.s
+draw_routine.o:	draw_routine.s draw_line.s
 	ca65 -o draw_routine.o draw_routine.s -l draw_routine.lst
 
 
