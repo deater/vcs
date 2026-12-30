@@ -55,7 +55,7 @@ clear_loop:
 again:
 
 	sta	E7_SET_BANK0
-	jsr	do_checkers
+;	jsr	do_checkers
 ;	jsr	do_title
 
 

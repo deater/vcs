@@ -19,6 +19,7 @@ XX		= $91
 YY		= $92
 EXTRACOL	= $93
 TEMP		= $97
+TEMPROW		= $98
 
 ;BANK_1K_DATA_0	= $98
 ;BANK_1K_DATA_1	= $99

@@ -1,4 +1,4 @@
-; desktop screen
+; snowflake screen
 
 .include "../../../vcs.inc"
 
@@ -10,18 +10,11 @@
 .include "../timing.inc"
 
 	;=======================
-        ; desktop
+        ; snowflake
         ;=======================
 do_snowflake:
 
-;.include "frame1_init.s"
-
-;.include "frame2_init.s"
-
-;.include "frame3_init.s"
-
-start_desktop:
-
+start_snowflake:
 	;=================
 	; start VBLANK
 	;=================
@@ -113,6 +106,7 @@ start_desktop:
 	stx	GRP0							; 3
 	stx	GRP1							; 3
 	stx	REFP1		; don't reflect sprite1			; 3
+	stx	PF0		; clear side snow
 
 	lda	#CTRLPF_REF						; 2
 	sta	CTRLPF		; reflect playfield			; 3
@@ -149,87 +143,122 @@ draw_snowflake:
 	ldy	#0			; /12 counter			; 2
 	ldx	#0			; row				; 2
 	stx	TEMP			; saved row			; 3
-	lda	$80			; nop3
 
 	;=======================================
 	; snowflake loop
 
-snowflake_inner:
 
-; 10
+	;===================================
+	;  even
+
+snowflake_even:
+
+; 7
 	lda	merry_christmas,X	; load xmas string data		; 4
 	sta	GRP0			; store out to sprite		; 3
-; 17
+; 14
 
 	iny				; see if need to sine		; 2
 	cpy	#12			; only do it every 12 rows	; 2
 	bne	no_shift						; 2/3
-; 23
+; 20
 
 	;===========================
 	; shift sine
 
 	inc	TEMP			; ?				; 5
 
-; 28
+; 25
 	lda	FRAMEL			; adjust based on FRAME		; 3
 	lsr								; 2
 	lsr								; 2
 	lsr								; 2
 	clc								; 2
 	adc	TEMP							; 3
-; 31
+; 39
 	and	#$7							; 2
 	tay								; 2
-; 46
+; 43
 	lda	sine_offsets,Y						; 4
-; 50
-	ldy	#0							; 2
-; 52
-	jmp	done_shift
+; 47
+	ldy	#0			; reset /12 count		; 2
+; 49
+;	jmp	done_shift
+	beq	done_shift		; bra				; 3
 
 	;======================================
 	; no shift
 no_shift:
-; 24
-	tya
-	pha
-
-	txa
-	lsr
-	lsr
-	tay
-
-	lda	#0
-;	lda	snowflake_playfield0_left,Y
-	sta	PF0
-	lda	snowflake_playfield1_left,Y
-	sta	PF1
-	lda	snowflake_playfield2_left,Y
-	sta	PF2
-
-	pla
-	tay
-
+; 21
 	lda	#0			; don't	shift			; 2
 
 done_shift:
-; 26/55
+; 23/52
 	sta	HMP0							; 3
-; 29/58
-	sta	WSYNC
+; 26/55
+	sta	WSYNC							; 3
 	sta	HMOVE							; 3
 
-	inx								; 2
-	cpx	#191							; 2
-	bne	snowflake_inner						; 3/2
 
+	;==============================================================
+	; odd
+
+snowflake_odd:
+
+; 3
+	inx								; 2
+	lda	merry_christmas,X	; load xmas string data		; 4
+	sta	GRP0			; store out to sprite		; 3
+
+	;======================================
+	; side bars / snowflake
+; 12
+	sty	TEMPY			; save Y			; 3
+; 15
+	txa				; row/4				; 2
+	lsr								; 2
+	lsr								; 2
+	tay								; 2
+
+; 23					; draw snowflake
+	lda	snowflake_playfield1_left,Y				; 4
+	sta	PF1							; 3
+; 30
+
+	lda	snowflake_playfield2_left,Y				; 4
+	sta	PF2							; 3
+; 37
+
+	; draw falling snow
+
+	lda	FRAMEL							; 3
+	lsr			; slow a bit				; 2
+	sta	TEMPROW							; 3
+; 45
+	sec								; 2
+	tya								; 2
+	sbc	TEMPROW							; 3
+	and	#$3f							; 2
+	tay								; 2
+; 56
+	lda	side_flakes,Y						; 4
+	sta	PF0							; 3
+; 63
+
+	ldy	TEMPY			; restore Y			; 3
+; 66
+	sta	WSYNC							; 3
+
+	inx								; 2
+	cpx	#190							; 2
+	bne	snowflake_even						; 3/2
 
 done_loop:
 
 	sta	WSYNC
+	sta	WSYNC
 
-; 75
+; 0
 
 	;==========================
 	; overscan for 30 scanlines
@@ -240,17 +269,17 @@ done_loop:
 
 	lda	FRAMEL
 	cmp	#DESKTOP_TIME_L
-	bne	not_done_desktop
+	bne	not_done_snowflake
 	lda	FRAMEH
 	cmp	#DESKTOP_TIME_H
-	beq	done_desktop
+	beq	done_snowflake
 
-not_done_desktop:
-        jmp     start_desktop						; 3
+not_done_snowflake:
+        jmp     start_snowflake						; 3
 
 
 
-done_desktop:
+done_snowflake:
 
 	rts
 
@@ -310,3 +339,17 @@ start_value:
 .endif
 
 .include "snowflake_pf.inc"
+
+
+
+side_flakes:
+.byte 	$80,$00,$00,$00,$10,$00,$00,$00
+.byte 	$40,$00,$00,$00,$20,$00,$00,$00
+.byte 	$80,$00,$00,$00,$20,$00,$00,$00
+.byte 	$40,$00,$00,$00,$10,$00,$00,$00
+.byte 	$40,$00,$00,$00,$80,$00,$00,$00
+.byte 	$10,$00,$00,$00,$80,$00,$00,$00
+.byte 	$40,$00,$00,$00,$80,$00,$00,$00
+.byte 	$20,$00,$00,$00,$10,$00,$00,$00
+
+
