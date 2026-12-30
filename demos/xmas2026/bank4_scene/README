@@ -1,0 +1,34 @@
+How it works:
+
++ draw_routine1 copied into RAM
+
+	in 256 bytes can fit roughly 5 lines that change playfield color
+		10 times
+
+	puts 3 copies of these in 256B 
+
+	calls each line 8 times to make it 8 tall
+		(so in theory up to 192/8=24 lines)
+
+	as currently coded could max out at 10x20?
+
+		11x20 if use background color?
+
+		200 bytes?
+
+	playfield all on?  but we reflect? and have 2 on ends turned off?
+		C0 FF FF
+
+	offset starts at 9, increments by 4 for each pixel
+	then adds 50 to zp pointer to get to next row
+
+line1 = $1900	
+line2 = $1932
+line3 = $1964
+line4 = $1996
+line5 = $19C8
+
++ putpixel routine?
+	first flip page to Y/5
+	address=1800+((y%5)*50)+(9+(4*x))
+	

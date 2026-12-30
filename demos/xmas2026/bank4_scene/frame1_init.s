@@ -3,7 +3,7 @@
 	; setup frame 1
 	;=======================================================
 	;=======================================================
-setup_plasma_1:
+setup_scene_1:
 	;=============================
 	jsr	common_vblank
 ; 9
@@ -33,7 +33,7 @@ setup_plasma_1:
 	ldx	#3
 	jsr	rom_to_256_copy
 
-	;============================ now 0
+	;============================ now 51
 
 	; load code into RAM
 
@@ -46,7 +46,7 @@ setup_plasma_1:
 	jsr	rom_to_256_copy
 
 
-	;============================ now 53
+	;============================ now 102
 
 	; load code into RAM
 
@@ -58,7 +58,7 @@ setup_plasma_1:
 	ldx	#1
 	jsr	rom_to_256_copy
 
-	;============================ now 106
+	;============================ now 157
 
 	; load code into RAM
 
@@ -71,7 +71,7 @@ setup_plasma_1:
 	jsr	rom_to_256_copy
 
 
-	;============================ now 159
+	;============================ now 208
 
 	ldx	#0
 	stx	EFFECTL
@@ -83,13 +83,13 @@ setup_plasma_1:
 	stx	SCENE_OFFSET
 
 
-	ldx	#192-154
-	jsr	repeat_wsync
+;	ldx	#192-154
+;	jsr	repeat_wsync
 
 	;=========================== now 192
 
-	ldx	#29
+	ldx	#16
 	jsr	common_overscan
 
 	; debug
-;	jmp	setup_plasma_1
+;	jmp	setup_scene_1
