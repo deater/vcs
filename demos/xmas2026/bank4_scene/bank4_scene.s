@@ -107,21 +107,13 @@ same_effect:
 	sta	EXTRACOL
 
         sta     WSYNC
+
 	;====================
 	; now in scanline 36
 	;====================
-
-; goal
-
-; 0         1         2         3
-; 0123456789012345678901234567890123456789
-; PPPPKKKK11112222KKKKPPPPKKKK11112222KKKK
-
-
 	; setup playfield
 
 	lda	#CTRLPF_REF			; reflecting playfield
-;	lda	#CTRLPF_BALL_SIZE8
 	sta	CTRLPF
 
 	lda	#$1e				; clolor yellow?
@@ -138,9 +130,9 @@ same_effect:
 
 	; set up missiles?
 
-	lda	#NUSIZ_MISSILE_WIDTH_8
-	sta	NUSIZ0
-	sta	NUSIZ1
+;	lda	#NUSIZ_MISSILE_WIDTH_8
+;	sta	NUSIZ0
+;	sta	NUSIZ1
 
         sta     WSYNC
 
@@ -152,7 +144,7 @@ same_effect:
 
 	lda	#0
 	sta	COLUPF
-	sta	VBLANK
+	sta	VBLANK				; turn off VBLANK
 
         sta     WSYNC
 
@@ -170,6 +162,10 @@ same_effect:
 	; 20 blocks tall, each 8 lines so 160
 
 scene_loop:
+
+	;======================================
+	; BANK0
+
 	sta	E7_SET_256_BANK0					; 4
 	jsr	line1+2		; skip 4 cycles
 	jsr	line1
@@ -215,6 +211,9 @@ scene_loop:
 	jsr	line5
 	jsr	line5
 	jsr	line5
+
+	;======================================
+	; BANK1
 
 	sta	E7_SET_256_BANK1					; 4
 
@@ -263,6 +262,9 @@ scene_loop:
 	jsr	line5
 	jsr	line5
 
+	;======================================
+	; BANK2
+
 	sta	E7_SET_256_BANK2					; 4
 
 	jsr	line1+2		; skip 4 cycles
@@ -310,34 +312,85 @@ scene_loop:
 	jsr	line5
 	jsr	line5
 
+	;======================================
+	; BANK3
+
+	sta	E7_SET_256_BANK3					; 4
+
+	jsr	line1+2		; skip 4 cycles
+	jsr	line1
+	jsr	line1
+	jsr	line1
+	jsr	line1
+	jsr	line1
+	jsr	line1
+	jsr	line1
+
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+
+
 	lda	#0
 	sta	COLUPF
 	sta	WSYNC
 
-	ldx	#6
+	ldx	#13
 	jsr	repeat_wsync
 
-	ldx	#0
-	jsr	sierpinski_third
 
-	ldx	#1
-	jsr	sierpinski_third
+	lda	#0
+	ldx	#4
+	ldy	#12
+	jsr	put_pixel
+
+	sta	WSYNC
+
 
 
 	;==========================
 	; overscan for 30 scanlines
 	;==========================
 
-	ldx	#5
+	ldx	#29
 	jsr	common_overscan
 
 	;========================
 	;
 	;========================
 	;
-
-	ldx	#2
-	jsr	sierpinski_third
 
 	sta	WSYNC
 
@@ -359,288 +412,62 @@ done_scene:
 
 	rts
 
-;================================================================
-;================================================================
-;================================================================
-;================================================================
-;================================================================
-
-
-.if 0
-; comes in 6 cycles in
-line6:
-; 6
-	lda	$80	; 3
-	lda	$80	; 3
-	lda	$80	; 3
-	nop		; 2
-	nop		; 2
-
-
-; 19
-
-	; want to wait until 22.66 cpu clocks?
-							; cpu pixel pf 
-	lda	#$5e					; 2
-	sta	COLUPF					; 3	15  3.75
-	lda	#$6e					; 2
-	sta	COLUPF					; 3	30  7.5
-	lda	#$7e					; 2
-	sta	COLUPF					; 3	45  
-	lda	#$8e					; 2
-	sta	COLUPF					; 3	60
-	lda	#$9e					; 2
-	sta	COLUPF					; 3	75
-	lda	#$ae					; 2
-	sta	COLUPF					; 3	90
-	lda	#$be
-	sta	COLUPF
-	lda	#$ce
-	sta	COLUPF
-	lda	#$de
-	sta	COLUPF
-	lda	#$ee
-	sta	a:COLUPF
-
-; 70
-	rts
-; 6
-
-; comes in 6 cycles in
-line7:
-; 6
-	lda	$80	; 3
-	lda	$80	; 3
-	lda	$80	; 3
-	nop		; 2
-	nop		; 2
-
-
-; 19
-
-	; want to wait until 22.66 cpu clocks?
-							; cpu pixel pf 
-	lda	#$6e					; 2
-	sta	COLUPF					; 3	15  3.75
-	lda	#$7e					; 2
-	sta	COLUPF					; 3	30  7.5
-	lda	#$8e					; 2
-	sta	COLUPF					; 3	45  
-	lda	#$9e					; 2
-	sta	COLUPF					; 3	60
-	lda	#$ae					; 2
-	sta	COLUPF					; 3	75
-	lda	#$be					; 2
-	sta	COLUPF					; 3	90
-	lda	#$ce
-	sta	COLUPF
-	lda	#$de
-	sta	COLUPF
-	lda	#$ee
-	sta	COLUPF
-	lda	#$fe
-	sta	a:COLUPF
-
-; 70
-	rts
-; 6
-
-; comes in 6 cycles in
-line8:
-; 6
-	lda	$80	; 3
-	lda	$80	; 3
-	lda	$80	; 3
-	nop		; 2
-	nop		; 2
-
-
-; 19
-
-	; want to wait until 22.66 cpu clocks?
-							; cpu pixel pf 
-	lda	#$7e					; 2
-	sta	COLUPF					; 3	15  3.75
-	lda	#$8e					; 2
-	sta	COLUPF					; 3	30  7.5
-	lda	#$9e					; 2
-	sta	COLUPF					; 3	45  
-	lda	#$ae					; 2
-	sta	COLUPF					; 3	60
-	lda	#$be					; 2
-	sta	COLUPF					; 3	75
-	lda	#$ce					; 2
-	sta	COLUPF					; 3	90
-	lda	#$de
-	sta	COLUPF
-	lda	#$ee
-	sta	COLUPF
-	lda	#$0e
-	sta	COLUPF
-	lda	#$1e
-	sta	a:COLUPF
-
-; 70
-	rts
-; 6
-
-; comes in 6 cycles in
-line9:
-; 6
-	lda	$80	; 3
-	lda	$80	; 3
-	lda	$80	; 3
-	nop		; 2
-	nop		; 2
-
-
-; 19
-
-	; want to wait until 22.66 cpu clocks?
-							; cpu pixel pf 
-	lda	#$8e					; 2
-	sta	COLUPF					; 3	15  3.75
-	lda	#$9e					; 2
-	sta	COLUPF					; 3	30  7.5
-	lda	#$ae					; 2
-	sta	COLUPF					; 3	45  
-	lda	#$be					; 2
-	sta	COLUPF					; 3	60
-	lda	#$ce					; 2
-	sta	COLUPF					; 3	75
-	lda	#$de					; 2
-	sta	COLUPF					; 3	90
-	lda	#$ee
-	sta	COLUPF
-	lda	#$fe
-	sta	COLUPF
-	lda	#$0e
-	sta	COLUPF
-	lda	#$1e
-	sta	a:COLUPF
-
-; 70
-	rts
-; 6
-
-; comes in 6 cycles in
-line10:
-; 6
-	lda	$80	; 3
-	lda	$80	; 3
-	lda	$80	; 3
-	nop		; 2
-	nop		; 2
-
-
-; 19
-
-	; want to wait until 22.66 cpu clocks?
-							; cpu pixel pf 
-	lda	#$1e					; 2
-	sta	COLUPF					; 3	15  3.75
-	lda	#$2e					; 2
-	sta	COLUPF					; 3	30  7.5
-	lda	#$3e					; 2
-	sta	COLUPF					; 3	45  
-	lda	#$4e					; 2
-	sta	COLUPF					; 3	60
-	lda	#$5e					; 2
-	sta	COLUPF					; 3	75
-	lda	#$6e					; 2
-	sta	COLUPF					; 3	90
-	lda	#$7e
-	sta	COLUPF
-	lda	#$8e
-	sta	COLUPF
-	lda	#$9e
-	sta	COLUPF
-	lda	#$ae
-	sta	a:COLUPF
-
-; 70
-	rts
-; 6
-.endif
 
 .align $100
 draw_routine1:
 .incbin "draw_routine.bin"
 
 
-	;=====================
-	; sierpinksi third
-	;=====================
-	; roughly 27 scanlines?
-	;==========================
-	; YY set previously
-	; X is which bank
-
-sierpinski_third:
-
-	sta	E7_SET_256_BANK0,X
-
-	lda	WHICH_EFFECT
-	bne	actually_do_it
-
-	; if want rainbow effect, force output to unused BANK3
-
-	sta	E7_SET_256_BANK3
-
-actually_do_it:
-
-
-	lda	#<$1800
-	sta	OUTL
-	lda	#>$1800
-	sta	OUTH
-
-
-	ldy	#9
-
-	ldx	#5
-sier_row_loop:
-
-	lda	#10
-	sta	XX
-
-sier_col_loop:
-
-	lda	XX
-	and	YY
-	clc
-	adc	EXTRACOL
-	sta	(OUTL),Y
-
-	iny
-	iny
-	iny
-	iny
-
-	dec	XX
-	bne	sier_col_loop
-
-	ldy	#9
-	lda	OUTL
-	clc
-	adc	#50
-	sta	OUTL
-
-	inc	YY
-	dex
-	bne	sier_row_loop
-
-	rts
-
-
-
-; EFFECTS!
-;  0 -- raimbow                         0:00 - 0:94
-;  1 -- sierpinski                      0:44 - 1:52
-
 
 next_effect_l:
 	.byte   $00,$00
 next_effect_h:
 	.byte   $01,$ff
+
+
+
+	;========================================
+	; put_pixel
+	;========================================
+	; 10x20 -- x=xpos, y=pos, a=color
+	;	uses OUTL
+put_pixel:
+	; bank=ypos/5
+
+	sta	PIXEL_COLOR						; 3
+	stx	PIXEL_XPOS						; 3
+;	sty	PIXEL_YPOS						; 3
+
+	; set bank
+
+	ldx	bank_lookup,Y						; 4
+	sta	E7_SET_256_BANK0,X					; 5
+
+	lda	#$18
+	sta	OUTH
+
+	lda	y_lookup,Y
+	sta	OUTL
+
+	lda	PIXEL_XPOS
+	asl
+	asl
+	tay
+
+	lda	PIXEL_COLOR
+	sta	(OUTL),Y
+
+	rts
+
+bank_lookup:
+	.byte 0,0,0,0,0
+	.byte 1,1,1,1,1
+	.byte 2,2,2,2,2
+	.byte 3,3,3,3,3
+
+y_lookup:
+	.byte (0*50)+9,(0*50)+9,(0*50)+9,(0*50)+9,(0*50)+9
+	.byte (1*50)+9,(1*50)+9,(1*50)+9,(1*50)+9,(1*50)+9
+	.byte (2*50)+9,(2*50)+9,(2*50)+9,(2*50)+9,(2*50)+9
+	.byte (3*50)+9,(3*50)+9,(3*50)+9,(3*50)+9,(3*50)+9
 

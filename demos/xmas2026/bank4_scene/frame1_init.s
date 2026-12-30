@@ -30,8 +30,21 @@ setup_plasma_1:
 	lda	#>draw_routine1
 	sta	INH
 
+	ldx	#3
+	jsr	rom_to_256_copy
+
+	;============================ now 0
+
+	; load code into RAM
+
+	lda	#<draw_routine1
+	sta	INL
+	lda	#>draw_routine1
+	sta	INH
+
 	ldx	#2
 	jsr	rom_to_256_copy
+
 
 	;============================ now 53
 

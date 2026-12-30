@@ -1,7 +1,8 @@
 CC = gcc
 CFLAGS = -g -Wall -O2
 
-all:	png2pf png2overlay png2sprite png2compact pad_rom rom_tool calc_address
+all:	png2pf png2overlay png2sprite png2compact png2grid \
+	pad_rom rom_tool calc_address
 
 ###
 
@@ -15,6 +16,15 @@ png2pf:		png2pf.o loadpng.o
 
 png2pf.o:		png2pf.c loadpng.h
 	$(CC) $(CFLAGS) -c png2pf.c
+
+###
+
+png2grid:		png2grid.o loadpng.o
+	$(CC) $(LFLAGS) -o png2grid png2grid.o loadpng.o -lpng
+
+png2grid.o:		png2grid.c loadpng.h
+	$(CC) $(CFLAGS) -c png2grid.c
+
 
 ###
 
@@ -72,6 +82,7 @@ calc_address.o:		calc_address.c
 ###
 
 clean:		
-		rm -f *~ *.o png2pf png2overlay png2sprite png2compact pad_rom rom_tool calc_address
+		rm -f *~ *.o png2pf png2overlay png2sprite png2compact \
+				png2grid pad_rom rom_tool calc_address
 
 
