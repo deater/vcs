@@ -78,6 +78,11 @@ setup_plasma_1:
 	stx	EFFECTH
 	stx	WHICH_EFFECT
 
+	stx	SCENE_X
+	stx	SCENE_Y
+	stx	SCENE_OFFSET
+
+
 	ldx	#192-154
 	jsr	repeat_wsync
 

@@ -367,15 +367,55 @@ scene_loop:
 	sta	COLUPF
 	sta	WSYNC
 
-	ldx	#13
+	ldx	#11
 	jsr	repeat_wsync
 
+	sta	WSYNC
 
-	lda	#0
-	ldx	#4
-	ldy	#12
-	jsr	put_pixel
+	;===============================
+	; putpixel
+	;===============================
+; 0
+	ldy	SCENE_OFFSET						; 3
+	lda	scene,Y							; 4
+; 7
+	ldx	SCENE_X							; 3
+	ldy	SCENE_Y							; 3
+; 13
+	jsr	put_pixel						; 57
+; 70
+	sta	WSYNC
 
+	;===============================
+	; move to next
+
+; 0
+	inc	SCENE_OFFSET						; 5
+; 5
+	ldx	SCENE_X							; 3
+	inx								; 2
+	stx	SCENE_X							; 3
+	cpx	#10							; 2
+; 15
+	bne	scene_good						; 2/3
+; 17
+	; overflowed x
+	ldx	#0							; 2
+	stx	SCENE_X							; 3
+; 22
+	ldy	SCENE_Y							; 3
+	iny								; 2
+	sty	SCENE_Y							; 3
+	cpy	#20							; 2
+; 32
+	bne	scene_good						; 2/3
+; 34
+	ldy	#0							; 2
+	sty	SCENE_Y							; 3
+	sty	SCENE_OFFSET						; 3
+
+scene_good:
+; 18 / 35 / 42
 	sta	WSYNC
 
 
@@ -433,31 +473,31 @@ next_effect_h:
 	;	uses OUTL
 put_pixel:
 	; bank=ypos/5
-
+; 6
 	sta	PIXEL_COLOR						; 3
 	stx	PIXEL_XPOS						; 3
-;	sty	PIXEL_YPOS						; 3
-
+; 12
 	; set bank
 
 	ldx	bank_lookup,Y						; 4
 	sta	E7_SET_256_BANK0,X					; 5
-
-	lda	#$18
-	sta	OUTH
-
-	lda	y_lookup,Y
-	sta	OUTL
-
-	lda	PIXEL_XPOS
-	asl
-	asl
-	tay
-
-	lda	PIXEL_COLOR
-	sta	(OUTL),Y
-
+; 21
+	lda	#$18							; 2
+	sta	OUTH							; 3
+; 26
+	lda	y_lookup,Y						; 4
+	sta	OUTL							; 3
+; 33
+	lda	PIXEL_XPOS						; 3
+	asl								; 2
+	asl								; 2
+	tay								; 2
+; 42
+	lda	PIXEL_COLOR						; 3
+	sta	(OUTL),Y						; 6
+; 51
 	rts
+; 57
 
 bank_lookup:
 	.byte 0,0,0,0,0
@@ -466,8 +506,9 @@ bank_lookup:
 	.byte 3,3,3,3,3
 
 y_lookup:
-	.byte (0*50)+9,(0*50)+9,(0*50)+9,(0*50)+9,(0*50)+9
-	.byte (1*50)+9,(1*50)+9,(1*50)+9,(1*50)+9,(1*50)+9
-	.byte (2*50)+9,(2*50)+9,(2*50)+9,(2*50)+9,(2*50)+9
-	.byte (3*50)+9,(3*50)+9,(3*50)+9,(3*50)+9,(3*50)+9
+	.byte (0*50)+9,(1*50)+9,(2*50)+9,(3*50)+9,(4*50)+9
+	.byte (0*50)+9,(1*50)+9,(2*50)+9,(3*50)+9,(4*50)+9
+	.byte (0*50)+9,(1*50)+9,(2*50)+9,(3*50)+9,(4*50)+9
+	.byte (0*50)+9,(1*50)+9,(2*50)+9,(3*50)+9,(4*50)+9
 
+.include  "scene.inc"
