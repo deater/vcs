@@ -496,10 +496,10 @@ ig2:
 	sta	WSYNC
 
 	lda	FRAMEL
-	cmp	#PLASMA_TIME_L
+	cmp	#SCENE_TIME_L
 	bne	not_done_scene
 	lda	FRAMEH
-	cmp	#PLASMA_TIME_H
+	cmp	#SCENE_TIME_H
 	beq	done_scene
 
 not_done_scene:

@@ -55,12 +55,11 @@ clear_loop:
 again:
 
 	sta	E7_SET_BANK0
-;	jsr	do_checkers
-;	jsr	do_title
+	jsr	do_checkers
+	jsr	do_title
 
-
-;	sta	E7_SET_BANK2
-;	jsr	do_snowflake
+	sta	E7_SET_BANK2
+	jsr	do_snowflake
 
 ;	sta	E7_SET_BANK3
 ;	jsr	do_knowthis

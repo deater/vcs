@@ -85,8 +85,8 @@ bank1_cc/bank1_cc.bin:
 bank2_snowflake/bank2_snowflake.bin:	
 	cd bank2_snowflake && make
 
-bank3_knowthis/bank3_knowthis.bin:	
-	cd bank3_knowthis && make
+#bank3_knowthis/bank3_knowthis.bin:	
+#	cd bank3_knowthis && make
 
 bank4_scene/bank4_scene.bin:	
 	cd bank4_scene && make
@@ -137,8 +137,8 @@ main.o:	main.s zp.inc framebuffer.s \
 	$(CALC_ADDRESS) -a 0x1000 -s do_cc bank1_cc/bank1_cc.lst > bank1_routines.inc
 	cd bank2_snowflake && make
 	$(CALC_ADDRESS) -a 0x1000 -s do_snowflake bank2_snowflake/bank2_snowflake.lst > bank2_routines.inc
-	cd bank3_knowthis && make
-	$(CALC_ADDRESS) -a 0x1000 -s do_knowthis bank3_knowthis/bank3_knowthis.lst > bank3_routines.inc
+#	cd bank3_knowthis && make
+#	$(CALC_ADDRESS) -a 0x1000 -s do_knowthis bank3_knowthis/bank3_knowthis.lst > bank3_routines.inc
 	cd bank4_scene && make
 	$(CALC_ADDRESS) -a 0x1000 -s do_scene bank4_scene/bank4_scene.lst > bank4_routines.inc
 	cd bank5_credits && make

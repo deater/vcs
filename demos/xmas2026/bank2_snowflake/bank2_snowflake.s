@@ -268,10 +268,10 @@ done_loop:
 	jsr	common_overscan
 
 	lda	FRAMEL
-	cmp	#DESKTOP_TIME_L
+	cmp	#SNOWFLAKE_TIME_L
 	bne	not_done_snowflake
 	lda	FRAMEH
-	cmp	#DESKTOP_TIME_H
+	cmp	#SNOWFLAKE_TIME_H
 	beq	done_snowflake
 
 not_done_snowflake:
