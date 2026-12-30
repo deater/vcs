@@ -88,8 +88,8 @@ bank2_snowflake/bank2_snowflake.bin:
 bank3_knowthis/bank3_knowthis.bin:	
 	cd bank3_knowthis && make
 
-bank4_plasma/bank4_plasma.bin:	
-	cd bank4_plasma && make
+bank4_scene/bank4_scene.bin:	
+	cd bank4_scene && make
 
 bank5_credits/bank5_credits.bin:	
 	cd bank5_credits && make
@@ -115,7 +115,7 @@ main.o:	main.s zp.inc framebuffer.s \
 	echo "do_cc = 0 " > bank1_routines.inc
 	echo "do_snowflake = 0 " > bank2_routines.inc
 	echo "do_knowthis = 0 " > bank3_routines.inc
-	echo "do_plasma = 0 " > bank4_routines.inc
+	echo "do_scene = 0 " > bank4_routines.inc
 	echo "do_credits = 0 " > bank5_routines.inc
 	echo "play_music = 0 " > bank6_routines.inc
 	ca65 -o main.o main.s -l main.lst
@@ -139,8 +139,8 @@ main.o:	main.s zp.inc framebuffer.s \
 	$(CALC_ADDRESS) -a 0x1000 -s do_snowflake bank2_snowflake/bank2_snowflake.lst > bank2_routines.inc
 	cd bank3_knowthis && make
 	$(CALC_ADDRESS) -a 0x1000 -s do_knowthis bank3_knowthis/bank3_knowthis.lst > bank3_routines.inc
-	cd bank4_plasma && make
-	$(CALC_ADDRESS) -a 0x1000 -s do_plasma bank4_plasma/bank4_plasma.lst > bank4_routines.inc
+	cd bank4_scene && make
+	$(CALC_ADDRESS) -a 0x1000 -s do_scene bank4_scene/bank4_scene.lst > bank4_routines.inc
 	cd bank5_credits && make
 	$(CALC_ADDRESS) -a 0x1000 -s do_credits bank5_credits/bank5_credits.lst > bank5_routines.inc
 	cd bank6_music && make
@@ -160,7 +160,7 @@ clean:
 	cd bank1_cc && make clean
 	cd bank2_snowflake && make clean
 #	cd bank3_knowthis && make clean
-#	cd bank4_plasma && make clean
+	cd bank4_scene && make clean
 	cd bank5_credits && make clean
 	cd bank6_music && make clean
 

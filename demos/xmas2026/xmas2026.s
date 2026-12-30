@@ -17,7 +17,7 @@
 .incbin	"bank1_cc/bank1_cc.bin"			; 2k
 .incbin	"bank2_snowflake/bank2_snowflake.bin"	; 2k
 .incbin	"bank3_knowthis/bank3_knowthis.bin"	; 2k
-.incbin	"bank4_plasma/bank4_plasma.bin"		; 2k
+.incbin	"bank4_scene/bank4_scene.bin"		; 2k
 .incbin	"bank5_credits/bank5_credits.bin"	; 2k
 .incbin	"bank6_music/bank6_music.bin"		; 2k
 .incbin	"zero_512.bin"				; 512 bytes
