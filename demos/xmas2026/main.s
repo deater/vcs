@@ -97,16 +97,18 @@ do_play_music:
 	sta	E7_SET_BANK0,X
 	rts
 
-.include "bank7_to_256_copy.s"
+;.include "bank7_to_256_copy.s"
+.include "256_to_1k_copy.s"
 .include "rom_to_256_copy.s"
 .include "rom_to_256_copy_108.s"
 
 .align $100
 	.include "position.s"
 	.include "inc_frame.s"
-	.include "random8.s"
+;	.include "random8.s"
 
-;	.include "framebuffer.s"
+	.include "draw_big_pixels.s"
+	.include "update_colors.s"
 
 
 ; e7 signature for MAME */

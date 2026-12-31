@@ -108,7 +108,7 @@ main.bin:	main.o
 	ld65 -o main.bin main.o -C $(LINKER_SCRIPT)/atari2600_1a00_e7.inc
 
 
-main.o:	main.s zp.inc framebuffer.s \
+main.o:	main.s zp.inc update_colors.s \
 	common_routines.s zx02_optim.s inc_frame.s
 	echo "do_title = 0 " > bank0_routines.inc
 	echo "do_checkers = 0 " >> bank0_routines.inc
@@ -126,10 +126,13 @@ main.o:	main.s zp.inc framebuffer.s \
 	$(CALC_ADDRESS) -a 0x1A00 -s do_play_music main.lst >> common_routines.inc
 	$(CALC_ADDRESS) -a 0x1A00 -s set_pos_x main.lst >> common_routines.inc
 	$(CALC_ADDRESS) -a 0x1A00 -s inc_frame main.lst >> common_routines.inc
-	$(CALC_ADDRESS) -a 0x1A00 -s bank7_to_256_copy main.lst >> common_routines.inc
+#	$(CALC_ADDRESS) -a 0x1A00 -s bank7_to_256_copy main.lst >> common_routines.inc
+	$(CALC_ADDRESS) -a 0x1A00 -s ram_256_to_1k_copy main.lst >> common_routines.inc
 	$(CALC_ADDRESS) -a 0x1A00 -s rom_to_256_copy main.lst >> common_routines.inc
 	$(CALC_ADDRESS) -a 0x1A00 -s rom_to_256_copy_108 main.lst >> common_routines.inc
-	$(CALC_ADDRESS) -a 0x1A00 -s random8 main.lst >> common_routines.inc
+#	$(CALC_ADDRESS) -a 0x1A00 -s random8 main.lst >> common_routines.inc
+	$(CALC_ADDRESS) -a 0x1A00 -s draw_big_pixels main.lst >> common_routines.inc
+	$(CALC_ADDRESS) -a 0x1A00 -s update_colors main.lst >> common_routines.inc
 	cd bank0_title && make
 	$(CALC_ADDRESS) -a 0x1000 -s do_title bank0_title/bank0_title.lst > bank0_routines.inc
 	$(CALC_ADDRESS) -a 0x1000 -s do_checkers bank0_title/bank0_title.lst >> bank0_routines.inc

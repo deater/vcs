@@ -154,108 +154,13 @@ sp2_loop:
 
 	; 20 blocks tall, each 8 lines so 160
 
-title_loop:
 
-	;======================================
-	; BANK0
+	;==========================================
+	; call into code to draw the 10x10 graphics
+	; this lives in BANK7 1k RAM so have to trampoline
+	; through main bank
 
-	sta	E7_SET_256_BANK0					; 4
-	jsr	line1+BANK_SKIP		; skip 4 cycles
-	jsr	line1
-	jsr	line1
-	jsr	line1
-	jsr	line1
-	jsr	line1
-	jsr	line1
-	jsr	line1
-
-	jsr	line2
-	jsr	line2
-	jsr	line2
-	jsr	line2
-	jsr	line2
-	jsr	line2
-	jsr	line2
-	jsr	line2
-
-	jsr	line3
-	jsr	line3
-	jsr	line3
-	jsr	line3
-	jsr	line3
-	jsr	line3
-	jsr	line3
-	jsr	line3
-
-	jsr	line4
-	jsr	line4
-	jsr	line4
-	jsr	line4
-	jsr	line4
-	jsr	line4
-	jsr	line4
-	jsr	line4
-
-	jsr	line5
-	jsr	line5
-	jsr	line5
-	jsr	line5
-	jsr	line5
-	jsr	line5
-	jsr	line5
-	jsr	line5
-
-	;======================================
-	; BANK1
-
-	sta	E7_SET_256_BANK1					; 4
-
-	jsr	line1+BANK_SKIP	; skip 4 cycles
-	jsr	line1
-	jsr	line1
-	jsr	line1
-	jsr	line1
-	jsr	line1
-	jsr	line1
-	jsr	line1
-
-	jsr	line2
-	jsr	line2
-	jsr	line2
-	jsr	line2
-	jsr	line2
-	jsr	line2
-	jsr	line2
-	jsr	line2
-
-	jsr	line3
-	jsr	line3
-	jsr	line3
-	jsr	line3
-	jsr	line3
-	jsr	line3
-	jsr	line3
-	jsr	line3
-
-	jsr	line4
-	jsr	line4
-	jsr	line4
-	jsr	line4
-	jsr	line4
-	jsr	line4
-	jsr	line4
-	jsr	line4
-
-	jsr	line5
-	jsr	line5
-	jsr	line5
-	jsr	line5
-	jsr	line5
-	jsr	line5
-	jsr	line5
-	jsr	line5
-
-
+	jsr	draw_big_pixels
 
 	;====================================================
 
@@ -271,57 +176,10 @@ title_loop:
 	;=====================================================
 
 
-	ldx	#81
+	ldx	#80
 	jsr	repeat_wsync
 
 	sta	WSYNC
-
-	;===============================
-	; putpixel
-	;===============================
-; 0
-	ldy	SCENE_OFFSET						; 3
-	lda	vmw_logo,Y						; 4
-; 7
-	ldx	SCENE_X							; 3
-	ldy	SCENE_Y							; 3
-; 13
-	jsr	put_pixel						; 57
-; 70
-	sta	WSYNC
-
-	;===============================
-	; move to next
-
-; 0
-	inc	SCENE_OFFSET						; 5
-; 5
-	ldx	SCENE_X							; 3
-	inx								; 2
-	stx	SCENE_X							; 3
-	cpx	#10							; 2
-; 15
-	bne	title_good						; 2/3
-; 17
-	; overflowed x
-	ldx	#0							; 2
-	stx	SCENE_X							; 3
-; 22
-	ldy	SCENE_Y							; 3
-	iny								; 2
-	sty	SCENE_Y							; 3
-	cpy	#10							; 2
-; 32
-	bne	title_good						; 2/3
-; 34
-	ldy	#0							; 2
-	sty	SCENE_Y							; 3
-	sty	SCENE_OFFSET						; 3
-
-title_good:
-; 18 / 35 / 42
-	sta	WSYNC
-
 
 
 	;==========================
@@ -363,71 +221,16 @@ done_title:
 draw_routine1:
 .incbin "draw_routine.bin"
 
-
-	;========================================
-	; put_pixel
-	;========================================
-	; 10x20 -- x=xpos, y=pos, a=color
-	;	uses OUTL
-put_pixel:
-	; bank=ypos/5
-; 6
-	sta	PIXEL_COLOR						; 3
-	stx	PIXEL_XPOS						; 3
-; 12
-	; set bank
-
-	ldx	bank_lookup,Y						; 4
-	sta	E7_SET_256_BANK0,X					; 5
-; 21
-	lda	#$18							; 2
-	sta	OUTH							; 3
-; 26
-	lda	y_lookup,Y						; 4
-	sta	OUTL							; 3
-; 33
-	lda	PIXEL_XPOS						; 3
-	asl								; 2
-	asl								; 2
-	tay								; 2
-; 42
-	lda	PIXEL_COLOR						; 3
-	sta	(OUTL),Y						; 6
-; 51
-	rts
-; 57
-
-bank_lookup:
-	.byte 0,0,0,0,0
-	.byte 1,1,1,1,1
-	.byte 2,2,2,2,2
-	.byte 3,3,3,3,3
-
-BANK_SKIP = 3	; was 2
-KERNEL_SIZE = 51
-Y_OFFSET = 10
-ROW_OFFSET = 2
-
-y_lookup:
-	.byte (0*KERNEL_SIZE)+Y_OFFSET,(1*KERNEL_SIZE)+Y_OFFSET,(2*KERNEL_SIZE)+Y_OFFSET,(3*KERNEL_SIZE)+Y_OFFSET,(4*KERNEL_SIZE)+Y_OFFSET
-	.byte (0*KERNEL_SIZE)+Y_OFFSET,(1*KERNEL_SIZE)+Y_OFFSET,(2*KERNEL_SIZE)+Y_OFFSET,(3*KERNEL_SIZE)+Y_OFFSET,(4*KERNEL_SIZE)+Y_OFFSET
-	.byte (0*KERNEL_SIZE)+Y_OFFSET,(1*KERNEL_SIZE)+Y_OFFSET,(2*KERNEL_SIZE)+Y_OFFSET,(3*KERNEL_SIZE)+Y_OFFSET,(4*KERNEL_SIZE)+Y_OFFSET
-	.byte (0*KERNEL_SIZE)+Y_OFFSET,(1*KERNEL_SIZE)+Y_OFFSET,(2*KERNEL_SIZE)+Y_OFFSET,(3*KERNEL_SIZE)+Y_OFFSET,(4*KERNEL_SIZE)+Y_OFFSET
-
-
-
-row_sprite0_lookup:
-	.byte (0*KERNEL_SIZE)+ROW_OFFSET,(1*KERNEL_SIZE)+ROW_OFFSET,(2*KERNEL_SIZE)+ROW_OFFSET,(3*KERNEL_SIZE)+ROW_OFFSET,(4*KERNEL_SIZE)+ROW_OFFSET
-	.byte (0*KERNEL_SIZE)+ROW_OFFSET,(1*KERNEL_SIZE)+ROW_OFFSET,(2*KERNEL_SIZE)+ROW_OFFSET,(3*KERNEL_SIZE)+ROW_OFFSET,(4*KERNEL_SIZE)+ROW_OFFSET
-	.byte (0*KERNEL_SIZE)+ROW_OFFSET,(1*KERNEL_SIZE)+ROW_OFFSET,(2*KERNEL_SIZE)+ROW_OFFSET,(3*KERNEL_SIZE)+ROW_OFFSET,(4*KERNEL_SIZE)+ROW_OFFSET
-	.byte (0*KERNEL_SIZE)+ROW_OFFSET,(1*KERNEL_SIZE)+ROW_OFFSET,(2*KERNEL_SIZE)+ROW_OFFSET,(3*KERNEL_SIZE)+ROW_OFFSET,(4*KERNEL_SIZE)+ROW_OFFSET
-
-
-
-.include  "vmw_logo.inc"
-
-
 .include "checkers.s"
 
 ;.align $100
 .include "vmw_prod.inc"
+
+; colors for the logo fade
+; 0 = all black
+; 3 = full brightness
+
+.include  "vmw_logo_colors0.inc"
+.include  "vmw_logo_colors1.inc"
+.include  "vmw_logo_colors2.inc"
+.include  "vmw_logo_colors3.inc"

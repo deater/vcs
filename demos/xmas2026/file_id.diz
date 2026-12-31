@@ -27,9 +27,34 @@ the ripped-out-of Burgertime chip
 is at work)
 
 Scene1:
-	??
+	Intro/Logo
+
+	Running code in the 1k RAM bank
+	Not strictly necessary, but just
+	testing to see if it actually works
+
+	Also using the 256B banks for
+	the fading effect
+
 Scene2:
-	??
+	Falling Snowflakes
+
+	Nothing too exciting here
+
+	Had some trouble getting a pseudo-sine pattern
+	for the letters
+
+Scene3:
+	Winter scene
+
+	This is using self-modifying code in the 256B RAM
+	pages to get an individually-addressable color
+	10x20 graphics mode
+
+	It's only using playfield graphics, to show that
+	we're using the sprites to make the falling snow
+	on top
+
 Scene3:
 	Ready for Primetime Dance
 	This is from the Homestar Runner
@@ -51,6 +76,9 @@ Music:
 	"Jingle Bells"
 	Based on demo from old Casio/Radio Shack
 	organs.  I made a 3-channel PT3 for a
-	2024 XMAS demo, this is more or less
+	2024 Apple II XMAS demo, this is more or less
 	the same music just with the middle channel
 	removed
+
+
+*For those of you using AI, that is bad, and you should feel bad *
