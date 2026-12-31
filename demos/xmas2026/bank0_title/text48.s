@@ -15,7 +15,7 @@
 ; 22
 	; set color
 
-	lda	#$0E		; bright white				; 2
+	lda	FONT_COLOR	; bright white				; 3
 	sta	COLUP0		; set sprite color			; 3
 	sta	COLUP1		; set sprite color			; 3
 ; 31

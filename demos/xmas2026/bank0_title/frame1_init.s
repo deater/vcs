@@ -111,6 +111,7 @@ setup_scene_1:
 	stx	EFFECTL
 	stx	EFFECTH
 	stx	WHICH_EFFECT
+	stx	FADE_PROGRESS
 
 	stx	SCENE_X
 	stx	SCENE_Y

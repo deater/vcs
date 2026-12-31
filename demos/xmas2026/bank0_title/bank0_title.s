@@ -10,12 +10,6 @@
 .include "../timing.inc"
 
 
-line1 = $1900
-line2 = $1900+$33
-line3 = $1900+$66
-line4 = $1900+$99
-line5 = $1900+$CC
-
 	;=======================
         ; vmw_logo
         ;=======================
@@ -46,7 +40,7 @@ start_title:
 	; 37 lines of vertical blank
 	;=============================
 
-        ldx     #22
+        ldx     #32
 	jsr	repeat_wsync
 
 	;================================
@@ -54,8 +48,14 @@ start_title:
 	;================================
 	; takes 11 lines?
 
-	lda	#0		; our bank
-	jsr	do_play_music
+;	lda	#0		; our bank
+;	jsr	do_hplay_music
+
+	nop	; preserve alignment
+	nop
+	nop
+	nop
+
 
 	;====================
 	; now in scanline 33
@@ -176,8 +176,34 @@ sp2_loop:
 	;=====================================================
 
 
-	ldx	#80
+	ldx	#44
 	jsr	repeat_wsync
+
+	sta	WSYNC
+
+	;=====================================================
+	; update fade
+
+	lda	FRAMEL
+	and	#$3
+	bne	skip_fade
+
+	inc	FADE_PROGRESS
+
+skip_fade:
+
+	lda	FADE_PROGRESS
+	and	#$3f
+
+	tax
+
+	lda	font_color,X
+	sta	FONT_COLOR
+
+	lda	fade_table,X
+	tax
+
+	jsr	update_colors ; 35 scanlines?
 
 	sta	WSYNC
 
@@ -197,6 +223,10 @@ sp2_loop:
 	;
 
 	sta	WSYNC
+
+	lda	FADE_PROGRESS
+	cmp	#64
+	beq	done_title
 
 	lda	FRAMEL
 	cmp	#TITLE_TIME_L
@@ -234,3 +264,30 @@ draw_routine1:
 .include  "vmw_logo_colors1.inc"
 .include  "vmw_logo_colors2.inc"
 .include  "vmw_logo_colors3.inc"
+
+
+fade_table:
+	.byte 0,0,1,1,2,2,3,3
+	.byte 3,3,3,3,3,3,3,3
+	.byte 3,3,3,3,3,3,3,3
+
+	.byte 3,3,3,3,3,3,3,3
+	.byte 3,3,3,3,3,3,3,3
+	.byte 3,3,3,3,3,3,3,3
+	.byte 3,3,3,3,3,3
+
+	.byte 3,3,2,2,1,1,0,0
+	.byte 0,0
+
+font_color:
+	.byte 0,0,$02,$02,$08,$08,$0E,$0E
+	.byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+	.byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+
+	.byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+	.byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+	.byte $0E,$0E,$0E,$0E,$0E,$0E,$0E,$0E
+	.byte $0E,$0E,$0E,$0E,$0E,$0E
+
+	.byte $0E,$0E,$08,$08,$02,$02,0,0
+	.byte 0,0

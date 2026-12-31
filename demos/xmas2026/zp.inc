@@ -25,8 +25,10 @@ PIXEL_COLOR	= $9A
 SCENE_X		= $9B
 SCENE_Y		= $9C
 SCENE_OFFSET	= $9D
-SNOW_TEMP	= $9E
-SNOW_TEMP2	= $9F
+SNOW_TEMP	= $9E	; snowflake
+FADE_PROGRESS	= $9E	; title
+SNOW_TEMP2	= $9F	; snowflake
+FONT_COLOR	= $9F	; title
 
 ;BANK_1K_DATA_0	= $98
 ;BANK_1K_DATA_1	= $99
