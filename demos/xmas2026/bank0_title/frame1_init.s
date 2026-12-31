@@ -3,7 +3,7 @@
 	; setup frame 1
 	;=======================================================
 	;=======================================================
-setup_title_1:
+setup_scene_1:
 	;=============================
 	jsr	common_vblank
 ; 9
@@ -18,66 +18,78 @@ setup_title_1:
 
 	;=========================== now 11
 
-	ldx	#37-11-4
+	ldx	#37-11
 	jsr	repeat_wsync
 
 	;============================ now 0
-.if 0
-	lda	#<desire3_colors_fg
+
+	; load code into RAM
+
+	lda	#<draw_routine1
 	sta	INL
-	lda	#>desire3_colors_fg
+	lda	#>draw_routine1
 	sta	INH
-	ldx	#0
-	jsr	copy_to_256_84
 
-	;============================ now 20
-
-	lda	#<desire2_colors_fg
-	sta	INL
-	lda	#>desire2_colors_fg
-	sta	INH
-	ldx	#1
-	jsr	copy_to_256_84
-
-	;============================ now 40
-
-	lda	#<desire1_colors_fg
-	sta	INL
-	lda	#>desire1_colors_fg
-	sta	INH
-	ldx	#2
-	jsr	copy_to_256_84
-
-	;============================ now 60
-
-	lda	#<desire1_colors_fg
-	sta	INL
-	lda	#>desire1_colors_fg
-	sta	INH
 	ldx	#3
-	jsr	copy_to_256_84
-.endif
-	;============================ now 80
+	jsr	rom_to_256_copy
 
-	; not sure why extra 2
+	;============================ now 51
+
+	; load code into RAM
+
+	lda	#<draw_routine1
+	sta	INL
+	lda	#>draw_routine1
+	sta	INH
+
+	ldx	#2
+	jsr	rom_to_256_copy
+
+
+	;============================ now 102
+
+	; load code into RAM
+
+	lda	#<draw_routine1
+	sta	INL
+	lda	#>draw_routine1
+	sta	INH
+
+	ldx	#1
+	jsr	rom_to_256_copy
+
+	;============================ now 157
+
+	; load code into RAM
+
+	lda	#<draw_routine1
+	sta	INL
+	lda	#>draw_routine1
+	sta	INH
+
+	ldx	#0
+	jsr	rom_to_256_copy
+
+
+	;============================ now 208
 
 	ldx	#0
 	stx	EFFECTL
 	stx	EFFECTH
 	stx	WHICH_EFFECT
-	inx				; 1
-	stx	rand_c			; init PRNG
 
-	ldx	#192-80-2
-	jsr	repeat_wsync
+	stx	SCENE_X
+	stx	SCENE_Y
+	stx	SCENE_OFFSET
+
+
+;	ldx	#192-154
+;	jsr	repeat_wsync
 
 	;=========================== now 192
 
-	ldx	#29
+	ldx	#16
 	jsr	common_overscan
 
 	; debug
-;	jmp	setup_title_1
-
-
-
+;	jmp	setup_scene_1

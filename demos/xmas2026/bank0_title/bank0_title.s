@@ -1,4 +1,4 @@
-; title screen
+; VMW LOGO
 
 .include "../../../vcs.inc"
 
@@ -10,446 +10,510 @@
 .include "../timing.inc"
 
 
-	;=======================
-        ; title screen
-        ;=======================
+line1 = $1900
+line2 = $1900+$33
+line3 = $1900+$66
+line4 = $1900+$99
+line5 = $1900+$CC
 
+	;=======================
+        ; vmw_logo
+        ;=======================
 do_title:
 
 .include "frame1_init.s"
 
-; ? / 24
+	;==========================
+	; title screen
+	;==========================
+	; ideally VBLANK=2 (beam off)
+	; takes 4 scanlines total
+
 start_title:
+
 
 	;=================
 	; start VBLANK
 	;=================
-	; this code takes 4 scanlines, it does a WSYNC soon after
-	;	to ensure 3 scanlines total
-	; this means it's really stealing one of the previous frame's lines
+	; want to come in 1 scanline down
+	; as this finishes old then does 3 for VSYNC
 
 	jsr	common_vblank
+
 ; 9
 
 	;=============================
-	;=============================
 	; 37 lines of vertical blank
 	;=============================
-	;=============================
 
-
-	;=============================
-	; scanlines 0..20 (unused)
-	;=============================
-        ldx     #21
+        ldx     #22
 	jsr	repeat_wsync
 
-; 8
-	;===============================
-	; scanlines 21-32 -- play music
-	;===============================
-	; takes 11 lines, doesn't WSYNC at end
+	;================================
+	; play music -- scanlines 22..32
+	;================================
+	; takes 11 lines?
 
 	lda	#0		; our bank
 	jsr	do_play_music
-	sta	WSYNC
-
 
 	;====================
 	; now in scanline 33
 	;====================
-	; increment frame
+	; increment frame counters
 
-	jsr	inc_frame	; 48 cycles
+	jsr	inc_frame	; 48
+        sta     WSYNC
+
+	;====================
+	; now in scanline 34
+	;====================
+	; switch effects as needed
+
+	sta	WSYNC
+
+
+	;====================
+	; now in scanline 35
+	;====================
+	; set up snow
+
+	lda	#$0E
+	sta	COLUP0
+	sta	COLUP1
+
+	lda	#$0
+	sta	GRP0
+	sta	GRP1
+
+	lda	#NUSIZ_TWO_COPIES_WIDE
+	sta	NUSIZ0
+	sta	NUSIZ1
+
+	sta	RESP0
+
+	ldx	#1
+sp2_loop:
+	dex
+	bne	sp2_loop
+	sta	RESP1
+
+        sta     WSYNC
+
+	;====================
+	; now in scanline 36
+	;====================
+	; setup playfield
+
+	lda	#CTRLPF_REF			; reflecting playfield
+	sta	CTRLPF
+
+	lda	#$1e				; clolor yellow?
+	sta	COLUPF
+
+	lda	#$C0				; to fit above
+	sta	PF0
+	lda	#$ff
+	sta	PF2
+	sta	PF1
+
+	lda	#$0
+	sta	COLUBK
+
+	; set up missiles?
+
+;	lda	#NUSIZ_MISSILE_WIDTH_8
+;	sta	NUSIZ0
+;	sta	NUSIZ1
+
+        sta     WSYNC
+
+	;====================
+	; now in scanline 37
+	;====================
+
+	ldx	#192
+
+	lda	#0
+	sta	COLUPF
+	sta	VBLANK				; turn off VBLANK
+
         sta     WSYNC
 
 
-	;=======================
-	; scanline 34
-	;=======================
-	; make logo go away?
-; 0
-	lda	WHICH_EFFECT						; 3
-	cmp	#2							; 2
-	bcs	skip_fade						; 2/3
-; 7
+	;======================================
+	; playfield
+	;======================================
 
-	jsr	fade_it
+	ldx	#15
+	jsr	repeat_wsync
 
-;	jsr	random8							; 54
-; 61
-;	tax								; 2
-;	lda	#0		; clear random color slot in logo	; 2
-;	sta	E7_256B_WRITE_ADDR,X					; 5
-; 70
-
-skip_fade:
-	sta	WSYNC
-
-	;=======================
-	; scanline 35
-	;=======================
-	; make logo go away 2?
-; 0
-	lda	WHICH_EFFECT						; 3
-	cmp	#2							; 2
-	bcs	skip_fade2						; 2/3
-; 7
-
-	jsr	fade_it
-
-skip_fade2:
-	sta	WSYNC
-
-
-	;===================
-	; now scanline 36
-	;===================
-	; more init
-; 0
-	; clear out playfield
-	lda	#0							; 2
-	sta	PF0							; 3
-	sta	PF1							; 3
-	sta	PF2							; 3
-; 11
-
-	; switch effects as needed
-
-	ldx	WHICH_EFFECT						; 3
-	lda	next_effect_l,X						; 4
-	cmp	EFFECTL							; 3
-	bne	same_effect						; 2/3
-; 23
-	lda	next_effect_h,X						; 4
-	cmp	EFFECTH							; 3
-	bne	same_effect						; 2/3
-; 32
-	inc	WHICH_EFFECT						; 5
-; 37
-	lda	#0		; reset fade (needed?)
-	sta	CURRENT_FADE
-
-same_effect:
-
-	ldx	WHICH_EFFECT						; 3
-	lda	new_bank,X						; 4
-	tax								; 2
-	sta	E7_SET_256_BANK0,X					; 5
-; 58
-	sta	WSYNC
-
-	;=======================
-	; scanline 37 -- config
-	;=======================
-; 0
-	ldy	#0							; 2
-	ldx	#0							; 2
-	stx	GRP0							; 3
-	stx	GRP1							; 3
-	stx	CTRLPF			; reset playfield		; 3
-
-; 13
-;	lda	#$1E
-;	lda	BASE_TITLE_COLOR					; 3
-;	sta	TITLE_COLOR						; 3
-; 19
-;	lda	BACKGROUND_COLOR					; 3
-	lda	#$0
-	sta	COLUBK							; 3
-	sta	VBLANK			; turn on beam			; 3
-
-; 25
-
-	jmp	align_hack
-.align $100
-
-align_hack:
-	sta	WSYNC
-
-
-
-	;=============================================
-	;=============================================
-	;=============================================
-	; draw logo
-	;=============================================
-	;=============================================
-	;=============================================
-	; draw 192 lines
-	; need to race beam to draw other half of playfield
-
-
-
-	;=============================================
-	; draw 74 lines of nothing
-	;=============================================
-	ldx	#73
-top_gradient_loop:
-	lda	WHICH_EFFECT
-	cmp	#3
-	bcc	skip_top_gradient
-
-	txa
-	adc	FRAMEL
-	lsr
-	lsr
-	sta	COLUBK
-skip_top_gradient:
-	dex
-	sta	WSYNC
-	bne	top_gradient_loop
-
-; 8
-	; clean WSYNC for alignment
-
-	lda	#0
-	sta	COLUBK
-
-	lda	$1900,X			;	preload			; 4
+	ldy	#0				; snow offset
 
 	sta	WSYNC
 
-	; extra line
-
-	sta	WSYNC
-
-	;=============================================
-	; draw 41 lines of logo
-	;=============================================
-
-
+	; 20 blocks tall, each 8 lines so 160
 
 title_loop:
 
-.if 0
+	;======================================
+	; BANK0
+
+	sta	E7_SET_256_BANK0					; 4
+	jsr	line1+BANK_SKIP		; skip 4 cycles
+	jsr	line1
+	jsr	line1
+	jsr	line1
+	jsr	line1
+	jsr	line1
+	jsr	line1
+	jsr	line1
+
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+
+	;======================================
+	; BANK1
+
+	sta	E7_SET_256_BANK1					; 4
+
+	jsr	line1+BANK_SKIP	; skip 4 cycles
+	jsr	line1
+	jsr	line1
+	jsr	line1
+	jsr	line1
+	jsr	line1
+	jsr	line1
+	jsr	line1
+
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+
+	;======================================
+	; BANK2
+
+	sta	E7_SET_256_BANK2					; 4
+
+	jsr	line1+BANK_SKIP	; skip 4 cycles
+	jsr	line1
+	jsr	line1
+	jsr	line1
+	jsr	line1
+	jsr	line1
+	jsr	line1
+	jsr	line1
+
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+
+	;======================================
+	; BANK3
+
+	sta	E7_SET_256_BANK3					; 4
+
+	jsr	line1+BANK_SKIP	; skip 4 cycles
+	jsr	line1
+	jsr	line1
+	jsr	line1
+	jsr	line1
+	jsr	line1
+	jsr	line1
+	jsr	line1
+
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+	jsr	line2
+
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+	jsr	line3
+
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+	jsr	line4
+
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+	jsr	line5
+
+
+	lda	#0
+	sta	COLUPF
+	sta	WSYNC
+
+	ldx	#11
+	jsr	repeat_wsync
+
+	sta	WSYNC
+
+	;===============================
+	; putpixel
+	;===============================
+; 0
+	ldy	SCENE_OFFSET						; 3
+	lda	vmw_logo,Y						; 4
+; 7
+	ldx	SCENE_X							; 3
+	ldy	SCENE_Y							; 3
+; 13
+	jsr	put_pixel						; 57
+; 70
+	sta	WSYNC
+
+	;===============================
+	; move to next
 
 ; 0
-	nop								; 2
-	sta	COLUPF			; set playfield color		; 3
-	lda	$1900+42,X						; 4
-	sta	COLUBK			; set background color		; 3
-
-; 12
-	lda	desire1_playfield0_left,X	;			; 4
-	sta	PF0				;			; 3
-
-	; must write by CPU 22 [GPU 68]
-; 19
-	lda	desire1_playfield1_left,X	;			4+
-	sta	PF1				;			3
-	; must write by CPU 28 [GPU 84]
-; 26
-	lda	desire1_playfield2_left,X	;			4+
-	sta	PF2				;			3
-	; must write by CPU 38 [GPU 116]
-; 33
-	lda	desire1_playfield0_right,X	;			4+
-	sta	PF0				;			3
-	; must write by CPU 49 [GPU 148]
-; 40
-	lda	desire1_playfield1_right,X	;			4+
-	sta	PF1				;			3
-	; must write by CPU 54 [GPU 164]
-; 47
-	nop					;			2
-	lda	$80				; nop3			3
-
-; 52
-	lda	desire1_playfield2_right,X	;			4+
-	sta	PF2				;			3
-	; must write by CPU 65 [GPU 196]
-; 59
-
-	iny								; 2
+	inc	SCENE_OFFSET						; 5
+; 5
+	ldx	SCENE_X							; 3
 	inx								; 2
-	lda	$1900,X			;	preload			; 4
+	stx	SCENE_X							; 3
+	cpx	#10							; 2
+; 15
+	bne	title_good						; 2/3
+; 17
+	; overflowed x
+	ldx	#0							; 2
+	stx	SCENE_X							; 3
+; 22
+	ldy	SCENE_Y							; 3
+	iny								; 2
+	sty	SCENE_Y							; 3
+	cpy	#20							; 2
+; 32
+	bne	title_good						; 2/3
+; 34
+	ldy	#0							; 2
+	sty	SCENE_Y							; 3
+	sty	SCENE_OFFSET						; 3
 
-; 67
-	nop								; 2
-	nop								; 2
-
-.endif
-
-; 71
-	cpy	#41							; 2
-	bne	title_loop						; 2/3
-
-; 76
-
-done_loop:
-
-; 75
-
-	;===================
-	; scanline 75+41
-	;===================
-	; clear playfield
-
-	lda	#0
-	sta	PF0
-	sta	PF1
-	sta	PF2
+title_good:
+; 18 / 35 / 42
 	sta	WSYNC
 
 
-	;=============================================
-	; draw 75 lines of gradient
-	;=============================================
 
-	; add blank line for padding
-
-	lda	#0
-	sta	COLUBK
-	sta	WSYNC
-
-	;====================
-
-	ldx	#0
-bottom_gradient_loop:
-	lda	#0
-	ldy	WHICH_EFFECT
-	cpy	#3
-	bcc	skip_bottom_gradient
-
-	txa
-	adc	FRAMEL
-	lsr
-	lsr
-skip_bottom_gradient:
-	inx
-	sta	WSYNC
-	sta	COLUBK
-
-	cpx	#74
-	bne	bottom_gradient_loop
-
-
-
-	;==========================
-	;==========================
 	;==========================
 	; overscan for 30 scanlines
 	;==========================
-	;==========================
-	;==========================
 
-	ldx	#29
-	jsr	common_overscan						; 10
-
-; 10
-	lda	FRAMEL							; 3
-	cmp	#TITLE_TIME_L						; 2
-	bne	not_done_title						; 2/3
-; 17
-	lda	FRAMEH							; 3
-	cmp	#TITLE_TIME_H						; 2
-	beq	done_title						; 2/3
-
-; 21
-not_done_title:
-
-	jmp	start_title						; 3
-done_title:
-; 25
-	rts
-
-; 31
-
-.include "checkers.s"
-
-;.include "desire_pf.inc"
-
-;.include "colors1.inc"
-;.include "colors2.inc"
-;.include "colors3.inc"
+	ldx	#28
+	jsr	common_overscan
 
 
-	;==========================
-	; copy to 256 84
-	;==========================
-	; src is in INL,INH
-	; X is which 256 page
 
-	; 7-1+6++84*17 = 1440/76= 18.94
-	;	plus overhead really 20
-
-copy_to_256_84:
-	sta	E7_SET_256_BANK0,X					; 5
-	ldy	#0							; 2
-copy_256_84_loop:
-	lda	(INL),Y							; 5
-	sta	$1800,Y							; 5
-	iny								; 2
-	cpy	#84							; 2
-	bne	copy_256_84_loop					; 2/3
+	;========================
+	;
+	;========================
+	;
 
 	sta	WSYNC
 
+	lda	FRAMEL
+	cmp	#TITLE_TIME_L
+	bne	not_done_title
+	lda	FRAMEH
+	cmp	#TITLE_TIME_H
+	beq	done_title
+
+not_done_title:
+	jmp	start_title						; 3
+; 18
+
+done_title:
+; 16
+
+
+
 	rts
 
 
+.align $100
+draw_routine1:
+.incbin "draw_routine.bin"
 
 
-; EFFECTS!
-;  0 -- logo colors 1			0:00 - 0:60
-;  1 -- logo colors 2			0:80 - 1:00
-;  2 -- logo colors yellow		1:00 - 1:70
-;  3 -- animated background?		1:80 - 2:80 (switch)
-;  4 -- logo goes away?			2:00 - 4:00
+	;========================================
+	; put_pixel
+	;========================================
+	; 10x20 -- x=xpos, y=pos, a=color
+	;	uses OUTL
+put_pixel:
+	; bank=ypos/5
+; 6
+	sta	PIXEL_COLOR						; 3
+	stx	PIXEL_XPOS						; 3
+; 12
+	; set bank
 
-
-next_effect_l:
-	.byte	$50,$98,$40,$00,$00,$00
-next_effect_h:
-	.byte	$00,$00,$01,$02,$04,$ff
-
-new_bank:
-	.byte	$00,$01,$02,$03,$03,$03
-
-
-
-	;======================================
-	; Fade fg/background
-	;======================================
-	; maybe fade one line at a time?
-
-fade_it:
-
-	ldx	CURRENT_FADE				; 3
-fade_loop:
-; 0
-	lda	$1900,X					; 4
-; 4
-	; decrement nibble to 0 and stop
-	tay						; 2
-	and	#$F0					; 2
-	sta	TEMP					; 3
-	tya						; 2
-	and	#$0F					; 2
-; 15
-	beq	done_fade				; 2/3
-; 17
-	sec						; 2
-	sbc	#1					; 2
-	ora	TEMP					; 3
-	sta	$1800,X					; 5
-; 29
-done_fade:
-
-	inc	CURRENT_FADE				; 5
-	lda	CURRENT_FADE				; 3
-	cmp	#84					; 2
-; 39
-	bne	no_reset_fade				; 2/3
-
-	lda	#0					; 2
-	sta	CURRENT_FADE				; 3
-; 46
-no_reset_fade:
-
-;	inx						; 2
-;	cpx	#84					; 2
-;	bne	fade_loop				; 2/3
+	ldx	bank_lookup,Y						; 4
+	sta	E7_SET_256_BANK0,X					; 5
+; 21
+	lda	#$18							; 2
+	sta	OUTH							; 3
+; 26
+	lda	y_lookup,Y						; 4
+	sta	OUTL							; 3
+; 33
+	lda	PIXEL_XPOS						; 3
+	asl								; 2
+	asl								; 2
+	tay								; 2
+; 42
+	lda	PIXEL_COLOR						; 3
+	sta	(OUTL),Y						; 6
+; 51
 	rts
+; 57
 
+bank_lookup:
+	.byte 0,0,0,0,0
+	.byte 1,1,1,1,1
+	.byte 2,2,2,2,2
+	.byte 3,3,3,3,3
+
+BANK_SKIP = 3	; was 2
+KERNEL_SIZE = 51
+Y_OFFSET = 10
+ROW_OFFSET = 2
+
+y_lookup:
+	.byte (0*KERNEL_SIZE)+Y_OFFSET,(1*KERNEL_SIZE)+Y_OFFSET,(2*KERNEL_SIZE)+Y_OFFSET,(3*KERNEL_SIZE)+Y_OFFSET,(4*KERNEL_SIZE)+Y_OFFSET
+	.byte (0*KERNEL_SIZE)+Y_OFFSET,(1*KERNEL_SIZE)+Y_OFFSET,(2*KERNEL_SIZE)+Y_OFFSET,(3*KERNEL_SIZE)+Y_OFFSET,(4*KERNEL_SIZE)+Y_OFFSET
+	.byte (0*KERNEL_SIZE)+Y_OFFSET,(1*KERNEL_SIZE)+Y_OFFSET,(2*KERNEL_SIZE)+Y_OFFSET,(3*KERNEL_SIZE)+Y_OFFSET,(4*KERNEL_SIZE)+Y_OFFSET
+	.byte (0*KERNEL_SIZE)+Y_OFFSET,(1*KERNEL_SIZE)+Y_OFFSET,(2*KERNEL_SIZE)+Y_OFFSET,(3*KERNEL_SIZE)+Y_OFFSET,(4*KERNEL_SIZE)+Y_OFFSET
+
+
+
+row_sprite0_lookup:
+	.byte (0*KERNEL_SIZE)+ROW_OFFSET,(1*KERNEL_SIZE)+ROW_OFFSET,(2*KERNEL_SIZE)+ROW_OFFSET,(3*KERNEL_SIZE)+ROW_OFFSET,(4*KERNEL_SIZE)+ROW_OFFSET
+	.byte (0*KERNEL_SIZE)+ROW_OFFSET,(1*KERNEL_SIZE)+ROW_OFFSET,(2*KERNEL_SIZE)+ROW_OFFSET,(3*KERNEL_SIZE)+ROW_OFFSET,(4*KERNEL_SIZE)+ROW_OFFSET
+	.byte (0*KERNEL_SIZE)+ROW_OFFSET,(1*KERNEL_SIZE)+ROW_OFFSET,(2*KERNEL_SIZE)+ROW_OFFSET,(3*KERNEL_SIZE)+ROW_OFFSET,(4*KERNEL_SIZE)+ROW_OFFSET
+	.byte (0*KERNEL_SIZE)+ROW_OFFSET,(1*KERNEL_SIZE)+ROW_OFFSET,(2*KERNEL_SIZE)+ROW_OFFSET,(3*KERNEL_SIZE)+ROW_OFFSET,(4*KERNEL_SIZE)+ROW_OFFSET
+
+
+
+.include  "vmw_logo.inc"
+
+
+.include "checkers.s"
