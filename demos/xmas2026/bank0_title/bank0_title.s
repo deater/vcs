@@ -255,112 +255,23 @@ title_loop:
 	jsr	line5
 	jsr	line5
 
-	;======================================
-	; BANK2
 
-	sta	E7_SET_256_BANK2					; 4
 
-	jsr	line1+BANK_SKIP	; skip 4 cycles
-	jsr	line1
-	jsr	line1
-	jsr	line1
-	jsr	line1
-	jsr	line1
-	jsr	line1
-	jsr	line1
-
-	jsr	line2
-	jsr	line2
-	jsr	line2
-	jsr	line2
-	jsr	line2
-	jsr	line2
-	jsr	line2
-	jsr	line2
-
-	jsr	line3
-	jsr	line3
-	jsr	line3
-	jsr	line3
-	jsr	line3
-	jsr	line3
-	jsr	line3
-	jsr	line3
-
-	jsr	line4
-	jsr	line4
-	jsr	line4
-	jsr	line4
-	jsr	line4
-	jsr	line4
-	jsr	line4
-	jsr	line4
-
-	jsr	line5
-	jsr	line5
-	jsr	line5
-	jsr	line5
-	jsr	line5
-	jsr	line5
-	jsr	line5
-	jsr	line5
-
-	;======================================
-	; BANK3
-
-	sta	E7_SET_256_BANK3					; 4
-
-	jsr	line1+BANK_SKIP	; skip 4 cycles
-	jsr	line1
-	jsr	line1
-	jsr	line1
-	jsr	line1
-	jsr	line1
-	jsr	line1
-	jsr	line1
-
-	jsr	line2
-	jsr	line2
-	jsr	line2
-	jsr	line2
-	jsr	line2
-	jsr	line2
-	jsr	line2
-	jsr	line2
-
-	jsr	line3
-	jsr	line3
-	jsr	line3
-	jsr	line3
-	jsr	line3
-	jsr	line3
-	jsr	line3
-	jsr	line3
-
-	jsr	line4
-	jsr	line4
-	jsr	line4
-	jsr	line4
-	jsr	line4
-	jsr	line4
-	jsr	line4
-	jsr	line4
-
-	jsr	line5
-	jsr	line5
-	jsr	line5
-	jsr	line5
-	jsr	line5
-	jsr	line5
-	jsr	line5
-	jsr	line5
+	;====================================================
 
 
 	lda	#0
 	sta	COLUPF
 	sta	WSYNC
 
-	ldx	#11
+	;=====================================================
+
+.include "text48.s"
+
+	;=====================================================
+
+
+	ldx	#81
 	jsr	repeat_wsync
 
 	sta	WSYNC
@@ -399,7 +310,7 @@ title_loop:
 	ldy	SCENE_Y							; 3
 	iny								; 2
 	sty	SCENE_Y							; 3
-	cpy	#20							; 2
+	cpy	#10							; 2
 ; 32
 	bne	title_good						; 2/3
 ; 34
@@ -517,3 +428,6 @@ row_sprite0_lookup:
 
 
 .include "checkers.s"
+
+;.align $100
+.include "vmw_prod.inc"

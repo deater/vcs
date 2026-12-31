@@ -11,7 +11,7 @@ all:	vmw_prod.inc vmw_logo.inc
 ###
 
 vmw_prod.inc:	vmw_prod.png
-	$(PNG2SPRITE) -f -n vmw_prod -s 0 -l 16 -w 2 -r 1 vmw_prod.png vmw_prod.inc
+	$(PNG2SPRITE) -n vmw_prod -s 0 -l 16 -w 2 -r 1 vmw_prod.png vmw_prod.inc
 
 ###
 
