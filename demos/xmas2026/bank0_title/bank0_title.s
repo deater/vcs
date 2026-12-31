@@ -17,6 +17,8 @@ do_title:
 
 .include "frame1_init.s"
 
+.include "frame2_init.s"
+
 	;==========================
 	; title screen
 	;==========================
